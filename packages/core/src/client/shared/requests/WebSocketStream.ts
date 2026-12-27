@@ -1,4 +1,4 @@
-/* eslint-disable scramjet-core/intercept-brand-check --
+/* eslint-disable cloudglide-core/intercept-brand-check --
    Every member here is `const s = socketstreammap.get(this); if (!s) return super.x;`.
    Membership in that table *is* the brand check, and it is one a page cannot
    forge: the key is the object the constructor handed out. The rule cannot see
@@ -12,7 +12,7 @@ import {
 	Object_setPrototypeOf,
 	Promise_then,
 } from "@/shared/snapshot";
-import { ScramjetClient } from "@client/client";
+import { CloudGlideClient } from "@client/client";
 import {
 	Arguments,
 	Constructor,
@@ -75,9 +75,9 @@ function readWebSocketCloseInfo(value: unknown): {
 	return out;
 }
 
-export const enabled = (client: ScramjetClient, self: Self) =>
+export const enabled = (client: CloudGlideClient, self: Self) =>
 	"WebSocketStream" in self;
-export default function (client: ScramjetClient, self: Self) {
+export default function (client: CloudGlideClient, self: Self) {
 	const {
 		ArrayBuffer,
 		Promise,

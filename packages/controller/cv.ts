@@ -6,7 +6,7 @@ export default definePackage(import.meta.dirname, {
 	name: "controller",
 	tasks: {
 		build: {
-			desc: "bundle the scramjet controller",
+			desc: "bundle the cloudglide controller",
 			deps: ["core:build"],
 			inputs: [
 				"src/**",
@@ -23,7 +23,7 @@ export default definePackage(import.meta.dirname, {
 			run: (ctx) =>
 				runRspack(
 					join(ctx.dir, "../../rspack.config.ts"),
-					["scramjet-controller"],
+					["cloudglide-controller"],
 					{
 						mode: "production",
 						log: ctx.log,

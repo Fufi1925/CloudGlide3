@@ -6,15 +6,15 @@ import {
 } from "@mercuryworkshop/proxy-transports";
 
 import { type URLMeta } from "@rewriters/url";
-import { ScramjetHeaders } from "@/shared/headers";
-import { HtmlRewriterHooks, ScramjetContext } from "@/shared";
+import { CloudGlideHeaders } from "@/shared/headers";
+import { HtmlRewriterHooks, CloudGlideContext } from "@/shared";
 import { Tap, TapInstance } from "@/Tap";
 import { doHandleFetch } from "./fetch";
 import { _URL, JSON_stringify } from "@/shared/snapshot";
 
 export { clearScriptRewrites } from "./body";
 
-export interface ScramjetFetchRequest {
+export interface CloudGlideFetchRequest {
 	rawUrl: URL;
 	rawReferrer: string | null;
 	/**
@@ -32,7 +32,7 @@ export interface ScramjetFetchRequest {
 	body: BodyType | null;
 	cache: RequestCache;
 
-	initialHeaders: ScramjetHeaders;
+	initialHeaders: CloudGlideHeaders;
 
 	rawClientUrl?: URL;
 
@@ -40,7 +40,7 @@ export interface ScramjetFetchRequest {
 	clientId: string;
 }
 
-export interface ScramjetFetchParsed {
+export interface CloudGlideFetchParsed {
 	url: _URL;
 	clientUrl?: _URL;
 	/**
@@ -74,7 +74,7 @@ export interface ScramjetFetchParsed {
 	// tracks RequestInit.mode if set
 	fetchMode?: RequestMode;
 
-	// was this request made by an iframe? (scramjet's definition of an iframe, not the browser's)
+	// was this request made by an iframe? (cloudglide's definition of an iframe, not the browser's)
 	isIframe?: boolean;
 
 	// request.destination, but is overridden by $dest
@@ -85,9 +85,9 @@ export interface ScramjetFetchParsed {
 	isFakeDataURL: boolean;
 }
 
-export interface ScramjetFetchResponse {
+export interface CloudGlideFetchResponse {
 	body: BodyType;
-	headers: ScramjetHeaders;
+	headers: CloudGlideHeaders;
 	status: number;
 	statusText: string;
 }
@@ -104,7 +104,7 @@ export type CookieSyncOptions = {
 
 export type FetchHandlerInit = {
 	transport: ProxyTransport;
-	context: ScramjetContext;
+	context: CloudGlideContext;
 	crossOriginIsolated?: boolean;
 
 	sendSetCookie: (
@@ -115,10 +115,10 @@ export type FetchHandlerInit = {
 	fetchBlobUrl(blobUrl: string): Promise<BareResponse>;
 };
 
-export class ScramjetFetchHandler extends EventTarget {
+export class CloudGlideFetchHandler extends EventTarget {
 	public client: BareCompatibleClient;
 	public crossOriginIsolated: boolean = false;
-	public context: ScramjetContext;
+	public context: CloudGlideContext;
 
 	public hooks: {
 		rewriter: {
@@ -181,25 +181,25 @@ export class ScramjetFetchHandler extends EventTarget {
 	}
 
 	async handleFetch(
-		request: ScramjetFetchRequest
-	): Promise<ScramjetFetchResponse> {
+		request: CloudGlideFetchRequest
+	): Promise<CloudGlideFetchResponse> {
 		return doHandleFetch(this, request);
 	}
 }
 export type FetchHooks = {
 	intercept: {
 		context: {
-			request: ScramjetFetchRequest;
-			parsed: ScramjetFetchParsed;
+			request: CloudGlideFetchRequest;
+			parsed: CloudGlideFetchParsed;
 		};
 		props: {
-			response?: ScramjetFetchResponse;
+			response?: CloudGlideFetchResponse;
 		};
 	};
 	request: {
 		context: {
-			request: ScramjetFetchRequest;
-			parsed: ScramjetFetchParsed;
+			request: CloudGlideFetchRequest;
+			parsed: CloudGlideFetchParsed;
 			client: BareCompatibleClient;
 		};
 		props: {
@@ -210,8 +210,8 @@ export type FetchHooks = {
 	};
 	preresponse: {
 		context: {
-			request: ScramjetFetchRequest;
-			parsed: ScramjetFetchParsed;
+			request: CloudGlideFetchRequest;
+			parsed: CloudGlideFetchParsed;
 		};
 		props: {
 			response: BareResponse;
@@ -219,11 +219,11 @@ export type FetchHooks = {
 	};
 	response: {
 		context: {
-			request: ScramjetFetchRequest;
-			parsed: ScramjetFetchParsed;
+			request: CloudGlideFetchRequest;
+			parsed: CloudGlideFetchParsed;
 		};
 		props: {
-			response: ScramjetFetchResponse;
+			response: CloudGlideFetchResponse;
 		};
 	};
 };

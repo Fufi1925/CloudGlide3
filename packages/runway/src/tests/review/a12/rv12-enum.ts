@@ -84,11 +84,11 @@ function instrument(w, parentClient) {
 export default [
 	serverTest({
 		name: "rv12-enum-window",
-		scramjetOnly: true,
+		cloudglideOnly: true,
 		start: async (server) => reporter("enum-window")(server),
 		js: `
 ${INSTR}
-const SJ = Symbol.for("scramjet client global");
+const SJ = Symbol.for("cloudglide client global");
 const parentClient = window[SJ];
 const f = document.createElement("iframe");
 document.body.appendChild(f);

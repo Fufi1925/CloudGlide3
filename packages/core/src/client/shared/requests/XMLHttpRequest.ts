@@ -9,13 +9,13 @@ import {
 	drain,
 } from "@/shared/snapshot";
 import { carriedHeaderName, uncarriedHeaderName } from "@/shared/headers";
-import { ScramjetClient } from "@client/client";
+import { CloudGlideClient } from "@client/client";
 import { Arguments, Returns, Type } from "@client/webidl";
 
-export const enabled = (client: ScramjetClient, self: Self) =>
+export const enabled = (client: CloudGlideClient, self: Self) =>
 	"XMLHttpRequest" in self;
 
-export default function (client: ScramjetClient) {
+export default function (client: CloudGlideClient) {
 	client.Intercept(class extends XMLHttpRequest {
 		@Arguments(
 			"ByteString",
@@ -37,7 +37,7 @@ export default function (client: ScramjetClient) {
 			if (arguments.length < 3) return super.open(method, rewritten);
 
 			if (isAsync === false) {
-				// not a scramjet limitation: Chromium has removed synchronous XHR
+				// not a cloudglide limitation: Chromium has removed synchronous XHR
 				// outright, so refusing it here is what the page would see from the
 				// browser anyway. the xhr spec still allows it from a document
 				// https://xhr.spec.whatwg.org/#the-open()-method

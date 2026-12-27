@@ -37,7 +37,7 @@ function nodeExternals(
 
 /**
  * Generates a thin "external" stub that re-exports the entries of a globally
- * assigned bundle (e.g. `self.$scramjet`). Consumers that import the package
+ * assigned bundle (e.g. `self.$cloudglide`). Consumers that import the package
  * by its bare name pay zero source size — the stub is just a destructure of
  * the global.
  *
@@ -203,13 +203,13 @@ class TscAliasRewritePlugin {
 }
 
 // Project directories
-const scramjetdir = join(__dirname, "packages/core");
+const cloudglidedir = join(__dirname, "packages/core");
 const controllerdir = join(__dirname, "packages/controller");
 const utilsdir = join(__dirname, "packages/utils");
 const bootstrapdir = join(__dirname, "packages/bootstrap");
-const createproxyappdir = join(__dirname, "packages/create-proxy-app");
+const createcloudglideappdir = join(__dirname, "packages/create-cloudglide-app");
 
-const wasmPath = join(scramjetdir, "dist/scramjet.wasm");
+const wasmPath = join(cloudglidedir, "dist/cloudglide.wasm");
 let wasmB64: string;
 try {
 	wasmB64 = (await readFile(wasmPath)).toString("base64");
@@ -297,7 +297,7 @@ const createGenericConfig = (options: Partial<RspackOptions>) => {
 	return defineConfig(merge<RspackOptions>(def as RspackOptions, options));
 };
 
-type ScramjetBuildConfig = {
+type CloudGlideBuildConfig = {
 	entry: RspackOptions["entry"];
 	output: RspackOptions["output"];
 	rewriterWasm: string;
@@ -324,8 +324,8 @@ function buildInfoDefines(version: string) {
 	});
 }
 
-// Common configuration options for scramjet builds
-const createScramjetConfig = (options: ScramjetBuildConfig) => {
+// Common configuration options for cloudglide builds
+const createCloudGlideConfig = (options: CloudGlideBuildConfig) => {
 	const { entry, output, rewriterWasm, extraConfig = {}, name } = options;
 
 	return createGenericConfig({
@@ -333,20 +333,20 @@ const createScramjetConfig = (options: ScramjetBuildConfig) => {
 		entry,
 		resolve: {
 			alias: {
-				"@rewriters": join(scramjetdir, "src/shared/rewriters"),
-				"@client": join(scramjetdir, "src/client"),
-				"@": join(scramjetdir, "src"),
+				"@rewriters": join(cloudglidedir, "src/shared/rewriters"),
+				"@client": join(cloudglidedir, "src/client"),
+				"@": join(cloudglidedir, "src"),
 			},
 		},
 		output,
 		plugins: [
 			// new TsCheckerRspackPlugin({
 			// 	typescript: {
-			// 		configFile: resolve(scramjetdir, "tsconfig.json"),
+			// 		configFile: resolve(cloudglidedir, "tsconfig.json"),
 			// 	},
 			// }),
 			new rspack.ProvidePlugin({
-				dbg: [join(scramjetdir, "src/log.ts"), "default"],
+				dbg: [join(cloudglidedir, "src/log.ts"), "default"],
 			}),
 			new rspack.DefinePlugin({
 				REWRITERWASM: rewriterWasm,
@@ -366,21 +366,21 @@ const createScramjetConfig = (options: ScramjetBuildConfig) => {
 };
 
 const sjpackagemeta = JSON.parse(
-	await readFile(join(scramjetdir, "package.json"), "utf-8"),
+	await readFile(join(cloudglidedir, "package.json"), "utf-8"),
 );
-// IIFE build that does NOT bundle the wasm, exposes global $scramjet
-const iifeConfig = createScramjetConfig({
-	name: "scramjet-iife",
+// IIFE build that does NOT bundle the wasm, exposes global $cloudglide
+const iifeConfig = createCloudGlideConfig({
+	name: "cloudglide-iife",
 	entry: {
-		main: join(scramjetdir, "src/index.ts"),
+		main: join(cloudglidedir, "src/index.ts"),
 	},
 	output: {
-		filename: "scramjet.js",
-		path: join(scramjetdir, "dist"),
+		filename: "cloudglide.js",
+		path: join(cloudglidedir, "dist"),
 		iife: true,
 		library: {
 			type: "assign",
-			name: "self.$scramjet",
+			name: "self.$cloudglide",
 		},
 	},
 	rewriterWasm: "undefined",
@@ -391,19 +391,19 @@ const iifeConfig = createScramjetConfig({
 	},
 });
 
-// IIFE build that BUNDLES the wasm and exposes global $scramjet
-const iifeBundledConfig = createScramjetConfig({
-	name: "scramjet-iife-bundled",
+// IIFE build that BUNDLES the wasm and exposes global $cloudglide
+const iifeBundledConfig = createCloudGlideConfig({
+	name: "cloudglide-iife-bundled",
 	entry: {
-		bundled: join(scramjetdir, "src/index.ts"),
+		bundled: join(cloudglidedir, "src/index.ts"),
 	},
 	output: {
-		filename: "scramjet_bundled.js",
-		path: join(scramjetdir, "dist"),
+		filename: "cloudglide_bundled.js",
+		path: join(cloudglidedir, "dist"),
 		iife: true,
 		library: {
 			type: "assign",
-			name: "self.$scramjet",
+			name: "self.$cloudglide",
 		},
 	},
 	rewriterWasm: JSON.stringify(wasmB64),
@@ -440,19 +440,19 @@ const knownCoreIssues: Pick<TsCheckerRspackPluginOptions, "issue"> = {
 // with tsc-alias to resolve path aliases in the generated .d.ts files.
 // Attached only to this build to avoid running a checker worker per config.
 iifeConfig.plugins!.push(
-	createTypeChecker(scramjetdir, knownCoreIssues),
-	new TscAliasRewritePlugin(join(scramjetdir, "tsconfig.types.json")),
+	createTypeChecker(cloudglidedir, knownCoreIssues),
+	new TscAliasRewritePlugin(join(cloudglidedir, "tsconfig.types.json")),
 );
 
 // no wasm bundled, esmodule
-const moduleConfig = createScramjetConfig({
-	name: "scramjet-esmodule",
+const moduleConfig = createCloudGlideConfig({
+	name: "cloudglide-esmodule",
 	entry: {
-		bundle: join(scramjetdir, "src/index.ts"),
+		bundle: join(cloudglidedir, "src/index.ts"),
 	},
 	output: {
-		filename: "scramjet.mjs",
-		path: join(scramjetdir, "dist"),
+		filename: "cloudglide.mjs",
+		path: join(cloudglidedir, "dist"),
 		libraryTarget: "module",
 		iife: false,
 	},
@@ -469,22 +469,22 @@ const moduleConfig = createScramjetConfig({
 });
 moduleConfig.plugins!.push(
 	new ExternalStubPlugin({
-		bundleFilename: "scramjet.mjs",
-		stubFilename: "scramjet-external.mjs",
-		globalName: "$scramjet",
-		outputDir: join(scramjetdir, "dist"),
+		bundleFilename: "cloudglide.mjs",
+		stubFilename: "cloudglide-external.mjs",
+		globalName: "$cloudglide",
+		outputDir: join(cloudglidedir, "dist"),
 	}),
 );
 
 // wasm bundled, esmodule
-const moduleBundledConfig = createScramjetConfig({
-	name: "scramjet-esmodule-bundled",
+const moduleBundledConfig = createCloudGlideConfig({
+	name: "cloudglide-esmodule-bundled",
 	entry: {
-		bundle: join(scramjetdir, "src/index.ts"),
+		bundle: join(cloudglidedir, "src/index.ts"),
 	},
 	output: {
-		filename: "scramjet_bundled.mjs",
-		path: join(scramjetdir, "dist"),
+		filename: "cloudglide_bundled.mjs",
+		path: join(cloudglidedir, "dist"),
 		libraryTarget: "module",
 		iife: false,
 	},
@@ -504,13 +504,13 @@ const controllermeta = JSON.parse(
 	await readFile(join(controllerdir, "package.json"), "utf-8"),
 );
 const controllerVersionDefines = new rspack.DefinePlugin({
-	SCRAMJET_EXPECTED_VERSION: JSON.stringify(sjpackagemeta.version),
+	CLOUDGLIDE_EXPECTED_VERSION: JSON.stringify(sjpackagemeta.version),
 	CONTROLLER_VERSION: JSON.stringify(controllermeta.version),
 });
 
 const controllerConfig = createGenericConfig({
-	name: "scramjet-controller",
-	dependencies: ["scramjet-iife"],
+	name: "cloudglide-controller",
+	dependencies: ["cloudglide-iife"],
 	entry: {
 		api: join(controllerdir, "src/index.ts"),
 		inject: join(controllerdir, "src/inject.ts"),
@@ -522,7 +522,7 @@ const controllerConfig = createGenericConfig({
 		iife: true,
 		library: {
 			// `self`, not `var`. A top-level `var` creates a NON-CONFIGURABLE
-			// property on the global, so `$scramjetController` could never be
+			// property on the global, so `$cloudglideController` could never be
 			// made non-enumerable afterwards and a plain `for (const k in
 			// window)` in the guest handed it straight back -- the one name
 			// that survived every attempt to hide it.
@@ -532,7 +532,7 @@ const controllerConfig = createGenericConfig({
 			// config builds the service worker entry, where `window` does not
 			// exist.
 			type: "self",
-			name: "$scramjetController",
+			name: "$cloudglideController",
 		},
 	},
 	target: "web",
@@ -542,7 +542,7 @@ const controllerConfig = createGenericConfig({
 		new ExternalStubPlugin({
 			bundleFilename: "controller.api.js",
 			stubFilename: "controller-external.mjs",
-			globalName: "$scramjetController",
+			globalName: "$cloudglideController",
 			outputDir: join(controllerdir, "dist"),
 		}),
 		createTypeChecker(controllerdir),
@@ -553,23 +553,23 @@ const utilsmeta = JSON.parse(
 	await readFile(join(utilsdir, "package.json"), "utf-8"),
 );
 const utilsVersionDefines = new rspack.DefinePlugin({
-	SCRAMJET_EXPECTED_VERSION: JSON.stringify(sjpackagemeta.version),
+	CLOUDGLIDE_EXPECTED_VERSION: JSON.stringify(sjpackagemeta.version),
 	CONTROLLER_EXPECTED_VERSION: JSON.stringify(controllermeta.version),
 });
 
 const utilsIifeConfig = createGenericConfig({
-	name: "scramjet-utils-iife",
-	dependencies: ["scramjet-iife", "scramjet-controller"],
+	name: "cloudglide-utils-iife",
+	dependencies: ["cloudglide-iife", "cloudglide-controller"],
 	entry: {
 		main: join(utilsdir, "src/index.ts"),
 	},
 	output: {
-		filename: "scramjet-utils.js",
+		filename: "cloudglide-utils.js",
 		path: join(utilsdir, "dist"),
 		iife: true,
 		library: {
 			type: "assign",
-			name: "self.$scramjetUtils",
+			name: "self.$cloudglideUtils",
 		},
 	},
 	target: "web",
@@ -581,13 +581,13 @@ const utilsIifeConfig = createGenericConfig({
 });
 
 const utilsModuleConfig = createGenericConfig({
-	name: "scramjet-utils-esmodule",
-	dependencies: ["scramjet-iife", "scramjet-controller"],
+	name: "cloudglide-utils-esmodule",
+	dependencies: ["cloudglide-iife", "cloudglide-controller"],
 	entry: {
 		main: join(utilsdir, "src/index.ts"),
 	},
 	output: {
-		filename: "scramjet-utils.mjs",
+		filename: "cloudglide-utils.mjs",
 		path: join(utilsdir, "dist"),
 		libraryTarget: "module",
 		iife: false,
@@ -600,8 +600,8 @@ const utilsModuleConfig = createGenericConfig({
 });
 
 const bootstrapConfig = createGenericConfig({
-	name: "scramjet-bootstrap",
-	dependencies: ["scramjet-controller"],
+	name: "cloudglide-bootstrap",
+	dependencies: ["cloudglide-controller"],
 	entry: {
 		server: join(bootstrapdir, "src/server.ts"),
 		client: join(bootstrapdir, "src/client.ts"),
@@ -628,8 +628,8 @@ const bootstrapConfig = createGenericConfig({
 });
 
 const bootstrapStaticConfig = createGenericConfig({
-	name: "scramjet-bootstrap-static",
-	dependencies: ["scramjet-controller"],
+	name: "cloudglide-bootstrap-static",
+	dependencies: ["cloudglide-controller"],
 	entry: {
 		static: join(bootstrapdir, "src/static.ts"),
 	},
@@ -641,12 +641,12 @@ const bootstrapStaticConfig = createGenericConfig({
 });
 
 const createProxyAppConfig = createGenericConfig({
-	name: "create-proxy-app",
+	name: "create-cloudglide-app",
 	entry: {
-		index: join(createproxyappdir, "src/index.ts"),
+		index: join(createcloudglideappdir, "src/index.ts"),
 	},
 	output: {
-		path: join(createproxyappdir, "dist"),
+		path: join(createcloudglideappdir, "dist"),
 		filename: "[name].js",
 		libraryTarget: "module",
 		iife: false,

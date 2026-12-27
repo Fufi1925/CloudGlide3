@@ -4,11 +4,11 @@ import { basicTest } from "../../testcommon.ts";
 
 // Reflected IDL attributes (`core/src/client/dom/reflect.ts`).
 //
-// Scramjet rewrites URL content attributes in the live DOM to proxy URLs and
+// CloudGlide rewrites URL content attributes in the live DOM to proxy URLs and
 // keeps the page's own value in a mirror; every reflected getter then has to
 // answer out of the mirror, resolved against the *site's* document base URL -
 // never the proxy's. These run each snippet twice, once in a bare Chromium page
-// and once through scramjet, at the same URL, and compare the JSON summaries:
+// and once through cloudglide, at the same URL, and compare the JSON summaries:
 // whatever the browser answers natively is by definition the right answer.
 //
 // The runway token in the page's fragment differs between the two runs, so it
@@ -1119,7 +1119,7 @@ export default [
 		})()`
 	),
 
-	// --- the attributes scramjet strips from the document --------------------
+	// --- the attributes cloudglide strips from the document --------------------
 
 	differential(
 		"integrity",
@@ -1557,7 +1557,7 @@ export default [
 			${PRELUDE}
 			const leaks = [];
 			const check = (label, v) => {
-				if (typeof v === "string" && (v.includes("/~/sj/") || (v.includes("://") && !v.includes(location.host) && /localhost|127\\.0\\.0\\.1/.test(v) && !v.startsWith("blob:")))) {
+				if (typeof v === "string" && (v.includes("/~/cg/") || (v.includes("://") && !v.includes(location.host) && /localhost|127\\.0\\.0\\.1/.test(v) && !v.startsWith("blob:")))) {
 					leaks.push(label + " = " + v);
 				}
 			};

@@ -17,7 +17,7 @@ const SAFE_COMPLETION = 'setTimeout(() => pass("no escape"), 100);';
 const URL_A = `"https://example.test/a.png"`;
 
 function escapeTest(name: string, js: string) {
-	return basicTest({ name, js, autoPass: false, scramjetOnly: true });
+	return basicTest({ name, js, autoPass: false, cloudglideOnly: true });
 }
 
 export default [

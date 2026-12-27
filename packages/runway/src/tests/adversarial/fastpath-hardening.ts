@@ -3,7 +3,7 @@ import { serverTest } from "../../testcommon.ts";
 // The markup fast path, lazy native tables and lazy sourcemaps (#157) run
 // after the page has, so none of them may use anything the page can reach:
 // array setters and iterators, typed array methods, RegExp's legacy statics,
-// or an argument it converts twice. Each compares scramjet with bare Chrome.
+// or an argument it converts twice. Each compares cloudglide with bare Chrome.
 const PNG = Buffer.from(
 	"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
 	"base64"
@@ -198,7 +198,7 @@ const holder = document.body.appendChild(document.createElement("div"));
 const img = doc.querySelector("img");
 if (img) holder.appendChild(document.importNode(img, true));
 // not compared with Chrome, whose XML parser expands the entity where
-// scramjet's path drops it: that difference predates the fast path. What
+// cloudglide's path drops it: that difference predates the fast path. What
 // matters here is that the URL never reaches the browser unrewritten
 runTest(async () => { const fate = await imgFate(holder); assert(fate !== "error", "img URL unrewritten: " + fate); }, true);
 </script>`

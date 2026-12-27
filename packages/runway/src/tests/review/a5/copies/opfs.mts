@@ -3,7 +3,7 @@ import { basicTest, serverTest } from "../../../../testcommon.ts";
 /* eslint-disable quotes -- browser snippets are clearer as template literals */
 
 // OPFS is per-origin storage, and under a proxy every site shares the proxy's
-// one origin. Scramjet hands each site a subdirectory of the real root instead,
+// one origin. CloudGlide hands each site a subdirectory of the real root instead,
 // which has to be indistinguishable from the root itself:
 //
 //  - its `name` is `""`, and `name` is a *prototype* getter, so the stand-in

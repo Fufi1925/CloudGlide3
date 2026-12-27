@@ -1,5 +1,5 @@
-import { ManagedPlugin } from "@mercuryworkshop/scramjet-controller";
-import type { Frame } from "@mercuryworkshop/scramjet-controller";
+import { ManagedPlugin } from "@cloudglide3/cloudglide-controller";
+import type { Frame } from "@cloudglide3/cloudglide-controller";
 import type { AddAlwaysLastEventListener } from "./alwaysLastBubble";
 import { EventHandlerPlugin } from "./event-handler-plugin";
 

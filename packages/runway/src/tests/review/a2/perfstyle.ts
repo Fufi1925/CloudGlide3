@@ -10,7 +10,7 @@ const bench = (
 ) =>
 	basicTest({
 		name: `rv2-perfstyle-${name}`,
-		scramjetOnly: true,
+		cloudglideOnly: true,
 		js: `
 			${setup}
 			const t0 = performance.now();

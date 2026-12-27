@@ -14,16 +14,16 @@ import {
 	TypeError,
 	drain,
 } from "@/shared/snapshot";
-import { ScramjetClient } from "@client/client";
+import { CloudGlideClient } from "@client/client";
 import {
 	readCookieInit,
 	readCookieStoreDeleteOptions,
 	readCookieStoreGetOptions,
 } from "@client/helpers";
 
-export const enabled = (_client: ScramjetClient, self: Self) =>
+export const enabled = (_client: CloudGlideClient, self: Self) =>
 	"CookieStore" in self;
-export default function (client: ScramjetClient, _self: Self) {
+export default function (client: CloudGlideClient, _self: Self) {
 	/**
 	 * A stored cookie as the Cookie Store API reports it.
 	 *

@@ -7,7 +7,7 @@ const PUBLISHED = [
 	"controller",
 	"utils",
 	"bootstrap",
-	"create-proxy-app",
+	"create-cloudglide-app",
 ];
 
 async function pack(ctx: TaskContext) {
@@ -34,23 +34,23 @@ async function pack(ctx: TaskContext) {
 }
 
 export default defineProject(import.meta.dirname, {
-	name: "scramjet",
+	name: "cloudglide",
 	packages: [
 		"packages/core",
 		"packages/controller",
 		"packages/utils",
 		"packages/bootstrap",
-		"packages/create-proxy-app",
+		"packages/create-cloudglide-app",
 		"packages/demo",
 		"packages/runway",
 	],
 	targets: {
 		wasm: ["core:wasm"],
-		scramjet: ["core:wasm", "core:build", "controller:build", "utils:build"],
+		cloudglide: ["core:wasm", "core:build", "controller:build", "utils:build"],
 	},
 	commands: {
 		dev: {
-			desc: "scramjet dev server (demo + wisp + rspack watch); --debug enables rsdoctor",
+			desc: "cloudglide dev server (demo + wisp + rspack watch); --debug enables rsdoctor",
 			deps: ["core:wasm"],
 			persistent: true,
 			run: (ctx) =>
@@ -71,7 +71,7 @@ export default defineProject(import.meta.dirname, {
 			run: () => {},
 		},
 		validate: {
-			desc: "check the packed scramjet package layout (ava)",
+			desc: "check the packed cloudglide package layout (ava)",
 			persistent: true,
 			run: (ctx) =>
 				ctx.sh`pnpm exec ava tests/ci/packageValidation.js ${ctx.args}`,
@@ -84,7 +84,7 @@ export default defineProject(import.meta.dirname, {
 				"controller:build",
 				"utils:build",
 				"bootstrap:build",
-				"create-proxy-app:build",
+				"create-cloudglide-app:build",
 			],
 			presetEnv: { RELEASE: "1" },
 			persistent: true,

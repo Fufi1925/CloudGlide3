@@ -46,7 +46,7 @@ const site = (
 					});
 				});
 				page.on("response", (r) => {
-					if (r.status() >= 400 && r.url().includes("/~/sj/"))
+					if (r.status() >= 400 && r.url().includes("/~/cg/"))
 						errs.push(
 							"http " +
 								r.status() +

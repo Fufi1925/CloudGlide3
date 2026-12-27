@@ -381,7 +381,7 @@ export default [
 	// one ancestorOrigins hands out.
 	ancestorOriginsTest("domstringlist-differential-ancestororigins-known", true),
 	basicTest({
-		// the same receiver handling, for the other wrapper scramjet hands out
+		// the same receiver handling, for the other wrapper cloudglide hands out
 		name: "domstringlist-differential-namednodemap-errors",
 		js: `
 			const map = document.body.attributes;

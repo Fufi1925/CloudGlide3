@@ -40,7 +40,7 @@ export default [
 		html: `<!doctype html><html><head></head><body>${markup}
 <script>
 runTest(async () => {
-	const R = {__marker: typeof $scramjet !== 'undefined' ? '$scramjet' : 'bare'};
+	const R = {__marker: typeof $cloudglide !== 'undefined' ? '$cloudglide' : 'bare'};
 	const O = location.origin;
 	for (const id of ${JSON.stringify(ids)}) {
 		const el = document.getElementById(id);

@@ -1,8 +1,8 @@
 import { rewriteCss } from "@rewriters/css";
-import { ScramjetClient } from "@client/index";
+import { CloudGlideClient } from "@client/index";
 import { Constructor, idlDOMString, idlIsBufferSource } from "@client/webidl";
 
-export default function (client: ScramjetClient, _self: Self) {
+export default function (client: CloudGlideClient, _self: Self) {
 	client.Intercept(class extends FontFace {
 		// https://drafts.csswg.org/css-font-loading/#fontface-interface
 		@Constructor(

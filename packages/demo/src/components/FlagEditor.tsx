@@ -1,14 +1,14 @@
 import { createStore, css, type Component } from "dreamland/core";
-import type { IncumbencyMode, ScramjetFlags } from "@mercuryworkshop/scramjet";
-import { defaultConfigDev } from "@mercuryworkshop/scramjet";
+import type { IncumbencyMode, CloudGlideFlags } from "@cloudglide3/cloudglide";
+import { defaultConfigDev } from "@cloudglide3/cloudglide";
 import { cachePlugin, controller } from "..";
 
-const flagStore = createStore<ScramjetFlags>(
+const flagStore = createStore<CloudGlideFlags>(
 	{
 		...defaultConfigDev.flags,
 	},
 	{
-		ident: "scramjet-flags",
+		ident: "cloudglide-flags",
 		backing: "localstorage",
 		autosave: "auto",
 	},
@@ -27,10 +27,10 @@ if (!Object.hasOwn(incumbencyModes, flagStore.incumbency as string)) {
 }
 
 // Flag descriptions for better UX
-const flagDescriptions: Record<keyof ScramjetFlags, string> = {
+const flagDescriptions: Record<keyof CloudGlideFlags, string> = {
 	syncxhr: "Enable synchronous XMLHttpRequest support",
 	disableComputedWrap: "Skip deep js interception for better runtime speed",
-	cleanErrors: "prevent sites from noticing scramjet stack frames",
+	cleanErrors: "prevent sites from noticing cloudglide stack frames",
 	sourcemaps:
 		"prevent sites from noticing javascript transformations (at a performance cost)",
 	destructureRewrites:
@@ -61,19 +61,19 @@ const FlagEditor: Component<
 	this.isOpen = false;
 	this.cacheBustStatus = "";
 
-	const setFlag = <K extends keyof ScramjetFlags>(
+	const setFlag = <K extends keyof CloudGlideFlags>(
 		flag: K,
-		value: ScramjetFlags[K],
+		value: CloudGlideFlags[K],
 	) => {
-		(flagStore as ScramjetFlags)[flag] = value;
-		Object.assign(controller.scramjetConfig.flags, flagStore);
+		(flagStore as CloudGlideFlags)[flag] = value;
+		Object.assign(controller.cloudglideConfig.flags, flagStore);
 	};
 
 	const resetToDefaults = () => {
 		Object.assign(flagStore, {
 			...defaultConfigDev.flags,
 		});
-		Object.assign(controller.scramjetConfig.flags, flagStore);
+		Object.assign(controller.cloudglideConfig.flags, flagStore);
 	};
 
 	const bustCache = async () => {
@@ -91,7 +91,7 @@ const FlagEditor: Component<
 	};
 	cx.mount = async () => {
 		await controller.wait();
-		Object.assign(controller.scramjetConfig.flags, flagStore);
+		Object.assign(controller.cloudglideConfig.flags, flagStore);
 	};
 
 	return (
@@ -111,7 +111,7 @@ const FlagEditor: Component<
 			{use(this.isOpen).andThen(
 				<div class="editor-panel">
 					<div class="header">
-						<h3>Scramjet Feature Flags</h3>
+						<h3>CloudGlide Feature Flags</h3>
 						<div class="header-actions">
 							<button class="cache-bust-button" on:click={bustCache}>
 								Bust Cache
@@ -125,7 +125,7 @@ const FlagEditor: Component<
 						<div class="cache-bust-status">{use(this.cacheBustStatus)}</div>,
 					)}
 					<div class="flags-list">
-						{(Object.keys(flagStore) as Array<keyof ScramjetFlags>).map(
+						{(Object.keys(flagStore) as Array<keyof CloudGlideFlags>).map(
 							(flag) =>
 								flag === "incumbency" ? (
 									<label class="flag-item">

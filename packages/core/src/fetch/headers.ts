@@ -1,15 +1,15 @@
 import {
 	rewriteUrl,
-	ScramjetContext,
+	CloudGlideContext,
 	carriedHeaderName,
-	ScramjetHeaders,
+	CloudGlideHeaders,
 	unrewriteUrl,
 	URLMeta,
 } from "@/shared";
 import {
-	ScramjetFetchHandler,
-	ScramjetFetchParsed,
-	ScramjetFetchRequest,
+	CloudGlideFetchHandler,
+	CloudGlideFetchParsed,
+	CloudGlideFetchRequest,
 } from ".";
 import { RawHeaders } from "@mercuryworkshop/proxy-transports";
 import { SafeSet } from "@/shared/htmlparser/safe";
@@ -45,7 +45,7 @@ const SEC_HEADERS = new _Set([
 	"expect-ct",
 	"feature-policy",
 	// the proxy blanks every `integrity` it passes to the browser, so under a
-	// policy that demands one nothing would load - scramjet's own scripts first
+	// policy that demands one nothing would load - cloudglide's own scripts first
 	// https://w3c.github.io/webappsec-subresource-integrity/#integrity-policy-section
 	"integrity-policy",
 	"integrity-policy-report-only",
@@ -114,7 +114,7 @@ function linkParamValue(value: string): string {
 
 function rewriteLinkHeader(
 	link: string,
-	context: ScramjetContext,
+	context: CloudGlideContext,
 	meta: URLMeta
 ) {
 	return splitLinkHeader(link, ",")
@@ -159,7 +159,7 @@ function rewriteLinkHeader(
 }
 
 export function attachCarriedHeaders(
-	headers: ScramjetHeaders,
+	headers: CloudGlideHeaders,
 	rawHeaders: RawHeaders
 ) {
 	for (const [key, value] of rawHeaders) {
@@ -172,12 +172,12 @@ export function attachCarriedHeaders(
 }
 
 export async function rewriteResponseHeaders(
-	handler: ScramjetFetchHandler,
-	request: ScramjetFetchRequest,
-	parsed: ScramjetFetchParsed,
+	handler: CloudGlideFetchHandler,
+	request: CloudGlideFetchRequest,
+	parsed: CloudGlideFetchParsed,
 	rawHeaders: RawHeaders
-): Promise<ScramjetHeaders> {
-	const headers = ScramjetHeaders.fromRawHeaders(rawHeaders);
+): Promise<CloudGlideHeaders> {
+	const headers = CloudGlideHeaders.fromRawHeaders(rawHeaders);
 	attachCarriedHeaders(headers, rawHeaders);
 
 	// the browser applies the last policy it recognizes out of every field,
@@ -222,7 +222,7 @@ export async function rewriteResponseHeaders(
 		headers.set("content-type", "text/event-stream");
 	}
 
-	// scramjet runtime can use features that permissions-policy blocks
+	// cloudglide runtime can use features that permissions-policy blocks
 	headers.delete("permissions-policy");
 
 	// we handle this ourselves
@@ -253,7 +253,7 @@ export async function rewriteResponseHeaders(
  */
 function unrewriteReferrer(
 	url: URL,
-	handler: ScramjetFetchHandler
+	handler: CloudGlideFetchHandler
 ): _URL | null {
 	if (!String_startsWith(url.href, handler.context.prefix.href)) return null;
 	try {
@@ -276,9 +276,9 @@ function unrewriteReferrer(
  * asked for, or the client that asked.
  */
 function referrerSource(
-	handler: ScramjetFetchHandler,
-	request: ScramjetFetchRequest,
-	parsed: ScramjetFetchParsed
+	handler: CloudGlideFetchHandler,
+	request: CloudGlideFetchRequest,
+	parsed: CloudGlideFetchParsed
 ): _URL | null {
 	// a redirect hands on the referrer the hops before it cut down, which can
 	// only be cut down further
@@ -332,9 +332,9 @@ function referrerSource(
  * https://w3c.github.io/webappsec-referrer-policy/#determine-requests-referrer
  */
 export function determineReferrer(
-	handler: ScramjetFetchHandler,
-	request: ScramjetFetchRequest,
-	parsed: ScramjetFetchParsed
+	handler: CloudGlideFetchHandler,
+	request: CloudGlideFetchRequest,
+	parsed: CloudGlideFetchParsed
 ): string | null {
 	const policy = request.rawReferrerPolicy || DEFAULT_REFERRER_POLICY;
 	const source = referrerSource(handler, request, parsed);
@@ -350,7 +350,7 @@ export function determineReferrer(
  * Chrome puts that Referer through the policy the navigation started out with
  * rather than the one the redirects left it with.
  */
-export function documentReferrer(parsed: ScramjetFetchParsed): string {
+export function documentReferrer(parsed: CloudGlideFetchParsed): string {
 	if (!parsed.referrer) return "";
 	if (parsed.initialReferrerPolicy === undefined) return parsed.referrer;
 
@@ -362,13 +362,13 @@ export function documentReferrer(parsed: ScramjetFetchParsed): string {
 }
 
 export function rewriteRequestHeaders(
-	request: ScramjetFetchRequest,
-	handler: ScramjetFetchHandler,
-	parsed: ScramjetFetchParsed
-): ScramjetHeaders {
+	request: CloudGlideFetchRequest,
+	handler: CloudGlideFetchHandler,
+	parsed: CloudGlideFetchParsed
+): CloudGlideHeaders {
 	const headers = request.initialHeaders.clone();
 
-	// avoid leaking the scramjet referer
+	// avoid leaking the cloudglide referer
 	headers.delete("Referer");
 
 	// Origin and the SameSite context are the initiator's: the referrer is the
@@ -429,10 +429,10 @@ export function rewriteRequestHeaders(
  * to plain http:// non-loopback destinations.
  */
 function applyFetchMetadataHeaders(
-	headers: ScramjetHeaders,
-	request: ScramjetFetchRequest,
-	parsed: ScramjetFetchParsed,
-	handler: ScramjetFetchHandler
+	headers: CloudGlideHeaders,
+	request: CloudGlideFetchRequest,
+	parsed: CloudGlideFetchParsed,
+	handler: CloudGlideFetchHandler
 ) {
 	// Strip browser-attached Sec-Fetch-* (computed from the proxy URL space).
 	headers.delete("sec-fetch-site");
@@ -575,8 +575,8 @@ function applyFetchMetadataHeaders(
  * learns the protocol, so dropping it there is the transport's to do.
  */
 function applyPriorityHeader(
-	headers: ScramjetHeaders,
-	parsed: ScramjetFetchParsed
+	headers: CloudGlideHeaders,
+	parsed: CloudGlideFetchParsed
 ) {
 	const priority = {
 		document: "u=0, i",
@@ -609,8 +609,8 @@ function applyPriorityHeader(
  *   `sj$cred` says otherwise.
  */
 function requestIncludesCredentials(
-	request: ScramjetFetchRequest,
-	parsed: ScramjetFetchParsed
+	request: CloudGlideFetchRequest,
+	parsed: CloudGlideFetchParsed
 ): boolean {
 	if (parsed.fetchCredentialsInclude) return true;
 	const dest = parsed.destination;
@@ -633,7 +633,7 @@ function requestIncludesCredentials(
  *
  * The browser's `event.request.mode` reported in the SW is unsafe to trust
  * for `fetch()` / `new Request()` calls — those compute mode against the
- * request URL's relationship to the page, and scramjet has rewritten the URL
+ * request URL's relationship to the page, and cloudglide has rewritten the URL
  * to be same-origin to the page, so the SW always sees "same-origin"
  * regardless of the page's actual `init.mode`. For HTML resource fetches
  * (`<script crossorigin>`, `<img crossorigin>`, …) the mode is derived from
@@ -652,8 +652,8 @@ function requestIncludesCredentials(
  *      proxy-URL computation).
  */
 function computeFetchMode(
-	request: ScramjetFetchRequest,
-	parsed: ScramjetFetchParsed
+	request: CloudGlideFetchRequest,
+	parsed: CloudGlideFetchParsed
 ): string {
 	if (parsed.fetchMode) {
 		// the mode was stamped on the URL when the Request was made, and a
@@ -684,7 +684,7 @@ function computeFetchMode(
 	// element's CORS attribute (`<script crossorigin>` ⇒ "cors", plain
 	// `<script>` ⇒ "no-cors"), so trust it. Reject "same-origin"/"navigate"
 	// since those indicate the value came from URL-origin matching against
-	// scramjet's proxy origin and is meaningless to the destination.
+	// cloudglide's proxy origin and is meaningless to the destination.
 	if (request.mode === "cors" || request.mode === "no-cors") {
 		return request.mode;
 	}
@@ -706,9 +706,9 @@ function computeFetchMode(
  * a document the frame is leaving, often not the one that sent it there.
  */
 export function resolveFetchInitiatorUrl(
-	request: ScramjetFetchRequest,
-	parsed: ScramjetFetchParsed,
-	handler: ScramjetFetchHandler
+	request: CloudGlideFetchRequest,
+	parsed: CloudGlideFetchParsed,
+	handler: CloudGlideFetchHandler
 ): URL | undefined {
 	const site = (url: URL | null | undefined): URL | undefined => {
 		if (!url || !String_startsWith(url.href, handler.context.prefix.href)) {
@@ -832,8 +832,8 @@ export function worstFetchSite(
  * "cross-site" – cross-site subresource or non-safe-method navigation (block Strict+Lax)
  */
 function computeSameSiteContext(
-	request: ScramjetFetchRequest,
-	parsed: ScramjetFetchParsed,
+	request: CloudGlideFetchRequest,
+	parsed: CloudGlideFetchParsed,
 	rawOriginUrl: URL | undefined
 ): "strict" | "lax" | "cross-site" {
 	// If a redirect chain previously passed through a cross-site origin, the

@@ -4,18 +4,18 @@ import {
 	rewriteUrl,
 	unrewriteUrl,
 } from "@rewriters/url";
-import { ScramjetContext } from "@/shared";
+import { CloudGlideContext } from "@/shared";
 import { RegExp_exec, String } from "@/shared/snapshot";
 
 export function rewriteCss(
 	css: string,
-	context: ScramjetContext,
+	context: CloudGlideContext,
 	meta: URLMeta
 ) {
 	return handleCss("rewrite", css, context, meta);
 }
 
-export function unrewriteCss(css: string, context: ScramjetContext) {
+export function unrewriteCss(css: string, context: CloudGlideContext) {
 	return handleCss("unrewrite", css, context);
 }
 
@@ -34,7 +34,7 @@ export function cssMayHoldUrl(css: string): boolean {
 function handleCss(
 	type: "rewrite" | "unrewrite",
 	css: string,
-	context: ScramjetContext,
+	context: CloudGlideContext,
 	meta?: URLMeta
 ) {
 	// regex from vk6 (https://github.com/ading2210)

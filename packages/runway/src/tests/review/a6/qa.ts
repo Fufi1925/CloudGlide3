@@ -109,7 +109,7 @@ tests.push(
 			});
 			await page.evaluate(() => {
 				const w: any = window;
-				const hooks = w.__runwayScramjetFrame.hooks.fetch;
+				const hooks = w.__runwayCloudGlideFrame.hooks.fetch;
 				const push = (hook: any, cb: any) => {
 					const l = (hook.tap.callbacks[hook.key] ||= []);
 					l.push({
@@ -127,7 +127,7 @@ tests.push(
 						body: "hello",
 						status: 200,
 						statusText: "OK",
-						headers: w.$scramjet.ScramjetHeaders.fromRawHeaders([
+						headers: w.$cloudglide.CloudGlideHeaders.fromRawHeaders([
 							["content-type", "text/plain"],
 							["x-rv6", "yes"],
 						]),
@@ -399,7 +399,7 @@ tests.push(
 	const w = window.frames[window.frames.length - 1];
 	Object.defineProperty(w, "localStorage", { get() { throw new DOMException("blocked", "SecurityError"); }, configurable: true });
 	let r = "none";
-	try { const cw = f.contentWindow; r = "hooked=" + (typeof cw.$scramjet$wrap) + " fetchIsNative=" + /native code/.test(cw.Function.prototype.toString.call(cw.fetch)); } catch (e) { r = "contentWindow threw " + e.name + ": " + e.message; }
+	try { const cw = f.contentWindow; r = "hooked=" + (typeof cw.$cloudglide$wrap) + " fetchIsNative=" + /native code/.test(cw.Function.prototype.toString.call(cw.fetch)); } catch (e) { r = "contentWindow threw " + e.name + ": " + e.message; }
 	throw new Error("RESULT " + r);
 `,
 	})
@@ -421,7 +421,7 @@ tests.push(
 		document.body.appendChild(f);
 		const w = window.frames[window.frames.length - 1];
 		try { setup(w); } catch (e) { out[label] = "setup threw " + e.message; continue; }
-		try { const cw = f.contentWindow; const loc = cw.eval("location.href"); out[label] = "hooked loc=" + loc; } catch (e) { out[label] = "UNHOOKED? " + e.message; try { out[label] += " rawFnLocation=" + new f.contentWindow.Function("return location.href")() + " rawFetchTypeofClient=" + (typeof f.contentWindow[Symbol.for("scramjet client global")]); } catch (e2) { out[label] += " fn threw " + e2.message; } }
+		try { const cw = f.contentWindow; const loc = cw.eval("location.href"); out[label] = "hooked loc=" + loc; } catch (e) { out[label] = "UNHOOKED? " + e.message; try { out[label] += " rawFnLocation=" + new f.contentWindow.Function("return location.href")() + " rawFetchTypeofClient=" + (typeof f.contentWindow[Symbol.for("cloudglide client global")]); } catch (e2) { out[label] += " fn threw " + e2.message; } }
 		f.remove();
 	}
 	throw new Error("RESULT " + JSON.stringify(out));
@@ -468,7 +468,7 @@ tests.push(
 	`,
 	});
 	(fe as any).incumbencyMode = false;
-	fe.scramjetOnly = true;
+	fe.cloudglideOnly = true;
 	tests.push(fe);
 }
 {

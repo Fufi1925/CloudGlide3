@@ -3,7 +3,7 @@ import { basicTest, serverTest } from "../../testcommon.ts";
 /* eslint-disable quotes -- browser snippets are clearer as template literals */
 
 // The service worker does five different things to a response's headers: it
-// copies every original as `X-Scramjet-<name>`, deletes the ~18 security
+// copies every original as `X-CloudGlide-<name>`, deletes the ~18 security
 // headers, deletes permissions-policy and set-cookie, and rewrites the
 // URL-bearing ones (location, content-location, referer) and link.
 //
@@ -70,7 +70,7 @@ export default [
 
 			const check = (label, names) => {
 				for (const n of names) {
-					if (String(n).toLowerCase().startsWith("x-scramjet-")) leaked.push(label + ":" + n);
+					if (String(n).toLowerCase().startsWith("x-cloudglide-")) leaked.push(label + ":" + n);
 				}
 			};
 
@@ -90,9 +90,9 @@ export default [
 			assertEqual(leaked.length, 0, "carrier headers leaked through: " + leaked.join(", "));
 
 			// and not one at a time either
-			assertEqual(h.get("x-scramjet-content-type"), null, "get() must not read the carrier");
-			assertEqual(h.has("x-scramjet-content-type"), false, "has() must not see the carrier");
-			assertEqual(h.get("X-Scramjet-Content-Type"), null, "get() is case-insensitive about it too");
+			assertEqual(h.get("x-cloudglide-content-type"), null, "get() must not read the carrier");
+			assertEqual(h.has("x-cloudglide-content-type"), false, "has() must not see the carrier");
+			assertEqual(h.get("X-CloudGlide-Content-Type"), null, "get() is case-insensitive about it too");
 		`,
 	}),
 
@@ -110,7 +110,7 @@ export default [
 				}
 			}
 			// names that are NOT in the list must be absent through both
-			for (const name of ["x-scramjet-content-type", "x-not-here", "set-cookie"]) {
+			for (const name of ["x-cloudglide-content-type", "x-not-here", "set-cookie"]) {
 				if (h.has(name) !== (h.get(name) !== null)) {
 					disagree.push(name + " has=" + h.has(name) + " get=" + JSON.stringify(h.get(name)));
 				}
@@ -143,7 +143,7 @@ export default [
 		`,
 	}),
 
-	// Restoring `x-scramjet-content-security-policy` to `content-security-policy`
+	// Restoring `x-cloudglide-content-security-policy` to `content-security-policy`
 	// moves it from the x-region to the c-region of a lexicographic sort, so a
 	// view corrected entry-by-entry as the native iterator walks would emit them
 	// out of order.
@@ -186,7 +186,7 @@ export default [
 		js: `
 			const link = (await fetch("/hdr")).headers.get("link");
 			assert(link !== null, "Link header is exposed");
-			assert(!link.includes("/~/sj/"), "no proxy prefix in Link: " + link);
+			assert(!link.includes("/~/cg/"), "no proxy prefix in Link: " + link);
 			assert(!link.includes("$tf="), "no frame param in Link: " + link);
 			assert(link.includes("/style.css"), "the original target survives: " + link);
 			assert(link.includes("rel=preload"), "the rel survives: " + link);
@@ -204,7 +204,7 @@ export default [
 			const h = (await fetch("/hdr")).headers;
 			const cl = h.get("content-location");
 			assert(cl !== null, "Content-Location is exposed");
-			assert(!cl.includes("/~/sj/"), "no proxy prefix in Content-Location: " + cl);
+			assert(!cl.includes("/~/cg/"), "no proxy prefix in Content-Location: " + cl);
 			assert(cl.endsWith("/canonical"), "the original value survives: " + cl);
 		`,
 		start: async (server) =>
@@ -313,11 +313,11 @@ export default [
 			h.set("Link", "</style.css>; rel=preload");
 			h.set("Location", "/somewhere");
 			h.set("Content-Security-Policy", "default-src 'none'");
-			h.set("X-Scramjet-Content-Type", "not-a-carrier");
+			h.set("X-CloudGlide-Content-Type", "not-a-carrier");
 			assertEqual(h.get("link"), "</style.css>; rel=preload", "Link untouched");
 			assertEqual(h.get("location"), "/somewhere", "Location untouched");
 			assertEqual(h.get("content-security-policy"), "default-src 'none'", "CSP untouched");
-			assertEqual(h.get("x-scramjet-content-type"), "not-a-carrier", "a page-set x-scramjet- name is the page's own data");
+			assertEqual(h.get("x-cloudglide-content-type"), "not-a-carrier", "a page-set x-cloudglide- name is the page's own data");
 			assertEqual([...h.keys()].length, 4, "all four are iterable");
 
 			const r = new Response("x", { headers: h });

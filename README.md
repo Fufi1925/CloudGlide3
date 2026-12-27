@@ -1,61 +1,84 @@
-<h1 align="center">Scramjet</h1>
+<h1 align="center">CloudGlide</h1>
 <div align="center">
-  <img src="assets/scramjet.png" height="200" />
+  <img src="assets/cloudglide.png" height="200" />
 </div>
 
 <div align="center">
-  <a href="https://www.npmjs.com/package/@mercuryworkshop/scramjet"><img src="https://img.shields.io/npm/v/@mercuryworkshop/scramjet.svg?maxAge=3600" alt="npm version" /></a>
-  <img src="https://img.shields.io/github/issues/MercuryWorkshop/scramjet?style=flat&color=orange" />
-  <img src="https://img.shields.io/github/stars/MercuryWorkshop/scramjet?style=flat&color=orange" />
+  <a href="https://github.com/Fufi1925/CloudGlide3">Repository</a> |
+  <a href="https://vercel.com">Deploy on Vercel</a> |
+  <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0</a>
 </div>
 
 ---
 
-Scramjet is an experimental interception-based web proxy designed to evade internet censorship and bypass arbitrary browser restrictions.<br><br>
-Scramjet allows you to sandbox arbitrary web content, bypass CORS restrictions on loading websites, and instrument and debug websites inside the browser itself. This is accomplished through a combination of interception, rewriting, and sandboxing techniques. You can learn more about the technical details <a href="https://developer.puter.com/blog/how-I-ported-the-web-to-the-web/"><strong>here</strong></a>.<br><br>
+CloudGlide is an experimental interception-based web proxy designed to evade internet censorship and bypass arbitrary browser restrictions.<br><br>
+CloudGlide allows you to sandbox arbitrary web content, bypass CORS restrictions on loading websites, and instrument and debug websites inside the browser itself. This is accomplished through a combination of interception (Service Worker), rewriting (HTML/CSS/JS, including a Rust/WASM JavaScript rewriter), and client-side sandboxing/patching of browser APIs. CloudGlide is a renamed fork of MercuryWorkshop's open-source work — see *Credits* below. Proxied URLs live under `/~/cg/…`, the client bundle is served from `/cloudglide/`, and the in-page globals are `$cloudglide$…`.
 
-<div align="center">
- <a href="https://github.com/MercuryWorkshop/scramjet/wiki">Documentation</a> | <a href="https://scramjet.mercurywork.shop">Playground</a> | <a href="https://discord.gg/tmApqGqfX2">Discord</a>
-</div>
+## Deploy on Vercel (free)
 
-## Supported Sites
+This repository is set up to deploy as-is on [Vercel](https://vercel.com) (Hobby/free plan is enough):
 
-Some popular websites supported by Scramjet include:
+1. Push/fork this repository (`Fufi1925/CloudGlide3`) to your GitHub account.
+2. In the Vercel dashboard: **Add New → Project**, import the repository.
+3. Leave the settings as detected — `vercel.json` already defines the install command, build command, output directory (`packages/demo/dist`) and the `/api/proxy` function limits. No environment variables are required.
+4. Click **Deploy**. The first build takes several minutes: the build script (`scripts/vercel-build.sh`) installs the Rust nightly toolchain, `wasm-bindgen`, Binaryen (`wasm-opt`) and `wasm-snip`, compiles the JS rewriter to WebAssembly, builds all packages with `./cv build demo`, and batches the demo as a purely static site plus one serverless function.
 
-- [Google](https://google.com)
-- [YouTube](https://youtube.com)
-- [Instagram](https://instagram.com)
-- [ChatGPT](https://chatgpt.com)
-- [Reddit](https://reddit.com)
-- [Twitter](https://twitter.com)
-- [Discord](https://discord.com)
-- [Spotify](https://spotify.com)
-- [GeForce NOW](https://play.geforcenow.com/)
-- [now.gg](https://now.gg)
+How it works on Vercel:
+
+- The demo/playground UI is static output (`packages/demo/dist`), including `cloudglide.js`/`cloudglide.wasm`, the controller bundles and `sw.js` at the root.
+- A Service Worker intercepts proxied navigation under `/~/cg/…` exactly as in local development.
+- Because serverless hosting cannot run a long-lived Wisp WebSocket server, the default transport on Vercel is the **CloudGlide Fetch transport** (`packages/demo/src/fetch-transport.ts`): each outbound request is sent to the same-origin serverless function `api/proxy.ts`, which performs the real HTTP/HTTPS request. The build sets `VITE_CLOUDGLIDE_TRANSPORT=fetch`, and `*.vercel.app` deployments auto-detect fetch mode as a fallback.
+
+Free-plan limitations to be aware of:
+
+- **No WebSockets through the fetch transport** (serverless cannot proxy raw WebSocket connections). Sites that require WebSockets need the Epoxy/Libcurl transport against a self-hosted Wisp server — select those in the demo's Settings tab when self-hosting.
+- Request bodies are buffered by the platform (4.5 MB limit on Vercel) and serverless functions time out at the configured 60 s, so very large uploads and endless streams are not suited to the free tier.
 
 ## Development
 
 ### Dependencies
 
-- Recent versions of `node.js` and `pnpm`
-- `rustup`
-- `wasm-bindgen`
-- [Binaryen's `wasm-opt`](https://github.com/WebAssembly/binaryen)
-- [this `wasm-snip` fork](https://github.com/r58Playz/wasm-snip)
+- Recent `node.js` (≥ 22.18) and `pnpm` (pinned via `packageManager`)
+- `rustup` (nightly toolchain + `wasm32-unknown-unknown` target and `rust-src`, see `packages/core/rewriter/rust-toolchain.toml`)
+- `wasm-bindgen` (version pinned in `packages/core/cv.ts`, currently 0.2.105)
+- Binaryen's `wasm-opt`
+- [the `wasm-snip` fork](https://github.com/r58Playz/wasm-snip) (optional size optimization; the build falls back gracefully without it)
 
 #### Building
 
-- Clone the repository with `git clone --recursive https://github.com/MercuryWorkshop/scramjet`
-- Build all packages with `./cv build` (`.\cv.ps1` on Windows). This installs the
-  dependencies, offers to install the Rust tools above through Cargo, and
-  only rebuilds what has changed. `./cv build wasm` builds just the rewriter.
+- Build all packages with `./cv build` (`.\cv.ps1` on Windows). This installs dependencies, offers to install the Rust tools above through Cargo, and only rebuilds what changed. `./cv build demo` builds just what the demo/Vercel deployment needs; `./cv build wasm` builds just the rewriter.
 
-### Running Scramjet Locally
+### Running CloudGlide locally
 
-You can run the Scramjet dev server by running the following command at the repository root:
+Full development server (demo + Wisp + Rspack watch) at the repository root:
 
 ```sh
 ./cv dev
 ```
 
-The demo page for Scramjet should now be running at <http://localhost:4141> and should rebuild upon a file being changed, excluding the rewriter.
+The demo should now be running at <http://localhost:4141> (Wisp on 4142) and rebuilds on file changes, excluding the rewriter.
+
+Vercel-mode preview without Vercel (static demo + local `/api/proxy`, fetch transport):
+
+```sh
+VITE_CLOUDGLIDE_TRANSPORT=fetch VITE_WISP_URL=wss://cloudglide.invalid/ ./cv build demo
+node --experimental-strip-types scripts/preview-server.ts   # http://localhost:4141
+```
+
+### Packages
+
+| Package | npm name | Purpose |
+| --- | --- | --- |
+| `packages/core` | `@cloudglide3/cloudglide` | Client sandbox/patching, fetch handling, HTML/CSS/JS/URL rewriters, Rust/WASM JS rewriter |
+| `packages/controller` | `@cloudglide3/cloudglide-controller` | Reference controller connecting pages and the Service Worker |
+| `packages/utils` | `@cloudglide3/cloudglide-utils` | Controller plugins (HTTP cache, URL watcher, link/event handling) |
+| `packages/bootstrap` | `@cloudglide3/cloudglide-bootstrap` | Runtime bootstrap that downloads the bundles from npm and serves a Wisp endpoint (requires the `@cloudglide3/*` packages to be published first; not used by the Vercel deployment) |
+| `packages/create-cloudglide-app` | `create-cloudglide-app` | CLI scaffolding a CloudGlide proxy app |
+| `packages/demo` | `@cloudglide3/cloudglide-demo` | Demo/playground website (the Vercel output) |
+| `packages/rpc` | `@cloudglide3/rpc` | Minimal MessagePort RPC used between Service Worker, controller and frames |
+| `packages/runway` | — | Playwright-based browser test-suite (differential tests vs. a bare harness) |
+| `packages/cv` | — | Internal build orchestration (`./cv` commands/tasks) |
+
+## Credits
+
+CloudGlide (this fork) is developed from the open-source work of [MercuryWorkshop](https://github.com/MercuryWorkshop), renamed and packaged for serverless deployment. Original authors retain their copyright; this project remains licensed under the **AGPL-3.0-only** license (`"license": "AGPL-3.0-only"` in each package). Transports (`@mercuryworkshop/proxy-transports`, `@mercuryworkshop/epoxy-transport`, `@mercuryworkshop/libcurl-transport`, `@mercuryworkshop/wisp-js`) remain upstream MercuryWorkshop packages.

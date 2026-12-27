@@ -7,7 +7,7 @@ use jsr::{JsRewriter, JsRewriterOutput, create_js, create_js_output};
 use oxc::allocator::Allocator;
 use wasm_bindgen::prelude::*;
 
-use crate::jsr::{WasmUrlRewriter, get_url_rewriter, scramtag};
+use crate::jsr::{WasmUrlRewriter, get_url_rewriter, cloudtag};
 
 mod jsr;
 
@@ -75,7 +75,7 @@ fn get_js_flags(obj: &Object, base: String, is_module: bool) -> Result<Flags> {
 	Ok(Flags {
 		base_literal: js::cfg::escape_js_string(&base),
 		base,
-		sourcetag: scramtag(),
+		sourcetag: cloudtag(),
 		script_id: get_str(obj, "scriptId")?,
 		is_module,
 

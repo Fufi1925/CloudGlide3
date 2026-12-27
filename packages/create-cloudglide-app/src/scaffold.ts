@@ -28,7 +28,7 @@ async function template(template: string, projectName: string) {
 			await copyLocalTemplate(template, projectName);
 		} else {
 			await downloadTemplate(
-				`github:MercuryWorkshop/scramjet/packages/create-proxy-app/templates/${template}`,
+				`github:Fufi1925/CloudGlide3/packages/create-cloudglide-app/templates/${template}`,
 				{
 					force: false,
 					provider: "github",

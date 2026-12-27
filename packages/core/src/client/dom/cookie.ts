@@ -1,7 +1,7 @@
-import { ScramjetClient } from "@client/index";
+import { CloudGlideClient } from "@client/index";
 import { Type } from "@client/webidl";
 
-export default function (client: ScramjetClient, _self: Self) {
+export default function (client: CloudGlideClient, _self: Self) {
 	client.Intercept(class extends Document {
 		@Type("USVString")
 		get cookie(): string {

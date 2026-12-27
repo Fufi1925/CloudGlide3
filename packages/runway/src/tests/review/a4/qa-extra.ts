@@ -1,14 +1,14 @@
 import { basicTest } from "../../../testcommon.ts";
 
-// QA for report item 1: packages/inject/src/context.ts calls loadScramjet()
+// QA for report item 1: packages/inject/src/context.ts calls loadCloudGlide()
 // (which ends in client.hook()) BEFORE setupHistoryEmulation/setupWindowOpen/
 // setupAlwaysLastBubble. Mirror that real order: hook first, emulators after.
 export default [
 	basicTest({
 		name: "rv4qa-inject-real-order-hook-then-emulators",
-		scramjetOnly: true,
+		cloudglideOnly: true,
 		js: `
-  const SJ = Symbol.for("scramjet client global");
+  const SJ = Symbol.for("cloudglide client global");
   const parentClient = window[SJ];
   const f = document.createElement("iframe");
   document.body.appendChild(f);
@@ -27,7 +27,7 @@ export default [
   w.open("about:blank", "_blank");
   w.addEventListener("click", () => {});
   const data = await new Promise(r => { w.addEventListener("message", e => r(e.data)); w.postMessage("hello", "*"); setTimeout(() => r("timeout"), 1000); });
-  const r = { already, seen: seen.join(), pushStateRewritten: !!pushedUrl && pushedUrl.includes("/~/sj/"), messageData: String(data).slice(0, 60) };
+  const r = { already, seen: seen.join(), pushStateRewritten: !!pushedUrl && pushedUrl.includes("/~/cg/"), messageData: String(data).slice(0, 60) };
   assert(!already, "frame was already hooked: " + JSON.stringify(r));
   assertEqual(r.seen.includes("emu-pushState") && r.seen.includes("emu-open") && r.seen.includes("emu-ael"), true, "embedder emulators installed after hook() run: " + JSON.stringify(r));
   assertEqual(r.messageData, "hello", "core message interceptor intact: " + JSON.stringify(r));

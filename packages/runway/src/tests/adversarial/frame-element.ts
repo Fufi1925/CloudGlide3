@@ -15,11 +15,11 @@ import { basicTest, multiFrameTest } from "../../testcommon.ts";
 //      the current settings object's origin, then return null.
 //   6. Return container.
 //
-// Under scramjet every proxied document genuinely *is* same-origin, so step 5
+// Under cloudglide every proxied document genuinely *is* same-origin, so step 5
 // always passes in the engine and has to be re-made against the origins the
 // sites themselves have. Every test below asserts plain browser truth, so the
 // bare harness is the oracle: a case the interceptor gets wrong fails in the
-// scramjet harness and passes in bare.
+// cloudglide harness and passes in bare.
 //
 // The three cases that inherit an origin rather than having one - about:blank,
 // about:srcdoc, and either of those nested inside a cross-origin frame - are
@@ -97,8 +97,8 @@ export default [
 	// THE headline case, and the one the old `Trap` got wrong.
 	//
 	// Old logic: read the native `frameElement`, and hand it back whenever the
-	// container's document belonged to a scramjet-controlled window. Under
-	// scramjet the embedder is always scramjet-controlled, and the native
+	// container's document belonged to a cloudglide-controlled window. Under
+	// cloudglide the embedder is always cloudglide-controlled, and the native
 	// always answers with the element because the two documents really are
 	// same-origin - so the test above and this one took the same branch. A site
 	// embedded cross-origin could tell it was framed where a browser reports

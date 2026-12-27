@@ -22,7 +22,7 @@ use crate::{
 const random = crypto.getRandomValues.bind(crypto);
 const bytes = new Uint8Array(6);
 const HEX = "0123456789abcdef";
-export function scramtag() {
+export function cloudtag() {
     random(bytes);
     let tag = "";
     for (let i = 0; i < 6; i++) tag += HEX[bytes[i] >> 4] + HEX[bytes[i] & 15];
@@ -30,7 +30,7 @@ export function scramtag() {
 }
 "#)]
 extern "C" {
-	pub fn scramtag() -> std::string::String;
+	pub fn cloudtag() -> std::string::String;
 }
 
 #[wasm_bindgen(typescript_custom_section)]
@@ -38,7 +38,7 @@ const REWRITER_OUTPUT: &'static str = r#"
 export type JsRewriterOutput = {
 	js: Uint8Array,
 	map: Uint8Array,
-	scramtag: string,
+	cloudtag: string,
 	errors: string[],
 };
 "#;
@@ -118,7 +118,7 @@ pub fn get_url_rewriter(func: Object) -> Result<WasmUrlRewriter> {
 	Ok(WasmUrlRewriter(
 		func
 			.dyn_into()
-			.map_err(|_| RewriterError::not_fn("scramjet.codec.encode"))?,
+			.map_err(|_| RewriterError::not_fn("cloudglide.codec.encode"))?,
 	))
 }
 
@@ -130,7 +130,7 @@ pub fn create_js_output(out: RewriteResult, url: String, src: String) -> Result<
 		"map",
 		&Uint8Array::from(out.sourcemap.as_slice()).into(),
 	)?;
-	set_obj(&obj, "scramtag", &out.flags.sourcetag.into())?;
+	set_obj(&obj, "cloudtag", &out.flags.sourcetag.into())?;
 
 	#[cfg(feature = "debug")]
 	{

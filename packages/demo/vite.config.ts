@@ -1,6 +1,6 @@
 import { viteStaticCopy } from "vite-plugin-static-copy";
-import { scramjetPath } from "@mercuryworkshop/scramjet/path";
-import { controllerPath } from "@mercuryworkshop/scramjet-controller/path";
+import { cloudglidePath } from "@cloudglide3/cloudglide/path";
+import { controllerPath } from "@cloudglide3/cloudglide-controller/path";
 
 export default {
 	plugins: [
@@ -8,8 +8,8 @@ export default {
 			structured: false,
 			targets: [
 				{
-					src: scramjetPath + "/*",
-					dest: "scramjet",
+					src: cloudglidePath + "/*",
+					dest: "cloudglide",
 				},
 				{
 					src: controllerPath + "/*",

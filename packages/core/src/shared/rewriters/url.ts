@@ -1,4 +1,4 @@
-import { ScramjetContext } from "@/shared";
+import { CloudGlideContext } from "@/shared";
 import { rewriteJs } from "@rewriters/js";
 import { QP } from "@/fetch/parse";
 
@@ -161,7 +161,7 @@ function blobTail(blob: _URL): string {
 
 export function rewriteBlob(
 	url: string,
-	context: ScramjetContext,
+	context: CloudGlideContext,
 	meta: URLMeta
 ) {
 	const blob = new _URL(url.substring("blob:".length));
@@ -171,7 +171,7 @@ export function rewriteBlob(
 
 export function unrewriteBlob(
 	url: string,
-	context: ScramjetContext,
+	context: CloudGlideContext,
 	_meta: URLMeta
 ) {
 	const blob = new _URL(url.substring("blob:".length));
@@ -230,7 +230,7 @@ function dataToBlob(url: string) {
 
 export function rewriteUrl(
 	url: string | URL,
-	context: ScramjetContext,
+	context: CloudGlideContext,
 	meta: URLMeta,
 	options?: RewriteUrlOptions
 ) {
@@ -355,7 +355,7 @@ export function rewriteUrl(
  */
 export function rewriteHistoryUrl(
 	url: URL,
-	context: ScramjetContext,
+	context: CloudGlideContext,
 	meta: URLMeta
 ): string {
 	const [withoutFragment, fragment] = splitFragment(url.href);
@@ -403,7 +403,7 @@ export function canHaveItsURLRewritten(document: URL, target: URL): boolean {
 	return splitFragment(target.href)[0] === splitFragment(document.href)[0];
 }
 
-export function unrewriteUrl(url: string | URL, context: ScramjetContext) {
+export function unrewriteUrl(url: string | URL, context: CloudGlideContext) {
 	url = String(url);
 	if (String_startsWith(url, "javascript:")) {
 		//TODO

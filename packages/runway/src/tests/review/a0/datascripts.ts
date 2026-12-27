@@ -33,7 +33,7 @@ runTest(async () => {
 		classicText: document.getElementById("classic").text,
 		classicInnerHTML: document.getElementById("classic").innerHTML,
 		classicOuterHTML: document.getElementById("classic").outerHTML,
-		headHTMLHasScramjet: document.head.innerHTML.includes("scramjet"),
+		headHTMLHasCloudGlide: document.head.innerHTML.includes("cloudglide"),
 	};
 	assertConsistent("datascripts", out);
 }, true);

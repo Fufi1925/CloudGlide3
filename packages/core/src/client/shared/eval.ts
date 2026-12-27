@@ -1,11 +1,11 @@
-import { ScramjetClient } from "@client/index";
+import { CloudGlideClient } from "@client/index";
 import { Object_defineProperty } from "@/shared/snapshot";
 import { isTrustedScript, trustedEvalString } from "@client/trustedtypes";
 import { assertEvalAllowed } from "@client/csp";
 
-export default function (client: ScramjetClient, self: Self) {
+export default function (client: CloudGlideClient, self: Self) {
 	// used for proxying *direct eval*
-	// eval("...") -> eval($scramjet$rewrite("..."))
+	// eval("...") -> eval($cloudglide$rewrite("..."))
 	Object_defineProperty(self, client.config.globals.rewritefn, {
 		value: function (js: any) {
 			// if eval is called on anything other than a string, we should just return it unchanged
@@ -21,7 +21,7 @@ export default function (client: ScramjetClient, self: Self) {
 	});
 }
 
-export function createIndirectEval(client: ScramjetClient) {
+export function createIndirectEval(client: CloudGlideClient) {
 	const indirection = client.global.eval;
 	const proxy = new Proxy(client.global.eval, {
 		apply(_target, _thisArg, args) {

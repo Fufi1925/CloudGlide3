@@ -1,6 +1,6 @@
 import { iswindow } from "@client/entry";
-import { SCRAMJETCLIENT } from "@/symbols";
-import { ScramjetClient } from "@client/index";
+import { CLOUDGLIDECLIENT } from "@/symbols";
+import { CloudGlideClient } from "@client/index";
 // import { argdbg } from "@client/shared/err";
 import {
 	Object_defineProperty,
@@ -10,13 +10,13 @@ import {
 	String_startsWith,
 } from "@/shared/snapshot";
 
-export function createWrapFn(client: ScramjetClient, self: GlobalThis) {
+export function createWrapFn(client: CloudGlideClient, self: GlobalThis) {
 	let wrappedParent: Window | null = null;
 	let wrappedTop: Window | null = null;
 	if (iswindow) {
 		const win = self as Self;
 		try {
-			if (SCRAMJETCLIENT in self.parent) {
+			if (CLOUDGLIDECLIENT in self.parent) {
 				// ... then we're in a subframe, and the parent frame is also in a proxy context, so we should return its proxy
 				wrappedParent = self.parent;
 			} else {
@@ -27,7 +27,7 @@ export function createWrapFn(client: ScramjetClient, self: GlobalThis) {
 			// accessing self.parent can throw if it's cross-origin, in which case we should also pretend we aren't nested
 			wrappedParent = win;
 		}
-		// instead of returning top, we need to return the uppermost parent that's inside a scramjet context
+		// instead of returning top, we need to return the uppermost parent that's inside a cloudglide context
 		let current: Window = win;
 		for (;;) {
 			const test = current.parent.self;
@@ -35,7 +35,7 @@ export function createWrapFn(client: ScramjetClient, self: GlobalThis) {
 
 			try {
 				// ... then `test` represents a window outside of the proxy context, and therefore `current` is the topmost window in the proxy context
-				if (!(SCRAMJETCLIENT in test)) break;
+				if (!(CLOUDGLIDECLIENT in test)) break;
 			} catch {
 				// accessing test can throw if it's cross-origin, in which case we should also break
 				break;
@@ -63,7 +63,7 @@ export function createWrapFn(client: ScramjetClient, self: GlobalThis) {
 }
 
 export const order = 4;
-export default function (client: ScramjetClient, self: GlobalThis) {
+export default function (client: CloudGlideClient, self: GlobalThis) {
 	// a temporary slot that $call can use to store the receiver
 	Object_defineProperty(self, client.config.globals.tempreceiverid, {
 		value: undefined,
@@ -182,7 +182,7 @@ export default function (client: ScramjetClient, self: GlobalThis) {
 	);
 
 	// location = "..." can't be rewritten as wrapfn(location) = ..., so instead it will actually be rewritten as
-	// ((t)=>$scramjet$tryset(location,"+=",t)||location+=t)(...);
+	// ((t)=>$cloudglide$tryset(location,"+=",t)||location+=t)(...);
 	// it has to be a discrete function because there's always the possibility that "location" is a local variable
 	// we have to use an IIFE to avoid duplicating side-effects in the getter
 	Object_defineProperty(self, client.config.globals.trysetfn, {
@@ -204,17 +204,17 @@ export default function (client: ScramjetClient, self: GlobalThis) {
 	// miss them -- but `getOwnPropertyNames` and `Reflect.ownKeys` report
 	// non-enumerable properties too, and walking the global is the first thing
 	// a fingerprinter does. A page reading
-	// `Object.getOwnPropertyNames(window)` got `$scramjet`,
-	// `$scramjetController`, `$scramjet$rewrite` and the rest back by name,
-	// and `Object.prototype` handed over `$scramjet__location` and its
+	// `Object.getOwnPropertyNames(window)` got `$cloudglide`,
+	// `$cloudglideController`, `$cloudglide$rewrite` and the rest back by name,
+	// and `Object.prototype` handed over `$cloudglide__location` and its
 	// siblings -- none of which exist on any browser.
 	//
-	// `$scramjet` prefixes every one of them, and a page that has its own is
+	// `$cloudglide` prefixes every one of them, and a page that has its own is
 	// already broken under a proxy that claims the name. The one symbol on the
 	// global, the client's own, goes the same way
 	const isShimKey = (k: unknown) =>
-		k === SCRAMJETCLIENT ||
-		(typeof k === "string" && String_startsWith(k, "$scramjet"));
+		k === CLOUDGLIDECLIENT ||
+		(typeof k === "string" && String_startsWith(k, "$cloudglide"));
 	// they are only ever defined on the global and on Object.prototype, and
 	// every other object's keys are the page's own, whatever they are called
 	const objectPrototype = self.Object.prototype;
@@ -252,7 +252,7 @@ export default function (client: ScramjetClient, self: GlobalThis) {
 		},
 	});
 
-	// the bundles' own globals, `$scramjet` and `$scramjetController`, are
+	// the bundles' own globals, `$cloudglide` and `$cloudglideController`, are
 	// ordinary assignments, so enumerable: `Object.keys(window)` and for-in
 	// would list them
 	for (const k of drain(Reflect_ownKeys(self))) {

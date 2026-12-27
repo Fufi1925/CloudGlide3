@@ -1,4 +1,4 @@
-import { ScramjetConfig, ScramjetFlags } from "@/types";
+import { CloudGlideConfig, CloudGlideFlags } from "@/types";
 import type { Document, Element } from "./htmlparser";
 import { URLMeta } from "@rewriters/url";
 import { CookieJar } from "./cookie";
@@ -13,17 +13,17 @@ export * from "./rewriters";
 
 /** the flags whose value is a boolean, which is all but `incumbency` */
 export type BooleanFlag = {
-	[K in keyof ScramjetFlags]: ScramjetFlags[K] extends boolean ? K : never;
-}[keyof ScramjetFlags];
+	[K in keyof CloudGlideFlags]: CloudGlideFlags[K] extends boolean ? K : never;
+}[keyof CloudGlideFlags];
 
 /**
  * A flag's value. Flags are fixed for a context: an embedder that wants
  * different flags for different sites hands each its own config.
  */
-export function flagValue<K extends keyof ScramjetFlags>(
+export function flagValue<K extends keyof CloudGlideFlags>(
 	flag: K,
-	context: ScramjetContext
-): ScramjetFlags[K] {
+	context: CloudGlideContext
+): CloudGlideFlags[K] {
 	return context.config.flags[flag];
 }
 
@@ -34,11 +34,11 @@ export function flagValue<K extends keyof ScramjetFlags>(
  */
 export function flagEnabled(
 	flag: BooleanFlag,
-	context: ScramjetContext
+	context: CloudGlideContext
 ): boolean {
 	return flagValue(flag, context);
 }
-export type ScramjetInterface = {
+export type CloudGlideInterface = {
 	codecEncode: (input: string) => string;
 	codecDecode: (input: string) => string;
 
@@ -55,10 +55,10 @@ export type ScramjetInterface = {
 	): string;
 };
 
-export type ScramjetContext = {
-	config: ScramjetConfig;
+export type CloudGlideContext = {
+	config: CloudGlideConfig;
 	prefix: URL;
-	interface: ScramjetInterface;
+	interface: CloudGlideInterface;
 	cookieJar: CookieJar;
 	hooks?: {
 		rewriter: {

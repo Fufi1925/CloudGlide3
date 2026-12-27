@@ -18,7 +18,7 @@
  * https://dom.spec.whatwg.org/#interface-attr
  */
 
-import { ScramjetClient } from "@client/index";
+import { CloudGlideClient } from "@client/index";
 import { Arguments, Returns, Type } from "@client/webidl";
 import {
 	isInternalAttribute,
@@ -56,7 +56,7 @@ export function indexOf(prop: string | symbol): number {
 	return `${index}` === prop ? index : -1;
 }
 
-export default function (client: ScramjetClient, _self: Self) {
+export default function (client: CloudGlideClient, _self: Self) {
 	const attrs = client.attributes;
 
 	/**
@@ -271,7 +271,7 @@ export default function (client: ScramjetClient, _self: Self) {
 
 	// https://dom.spec.whatwg.org/#interface-namednodemap
 	//
-	/* eslint-disable scramjet-core/intercept-brand-check --
+	/* eslint-disable cloudglide-core/intercept-brand-check --
 	   none of these can call `super`: `this` is the wrapper whenever the method
 	   was reached through `el.attributes`, and a Proxy fails every native's
 	   brand check. `brand(this)` runs the native `length` getter on the map
@@ -354,7 +354,7 @@ export default function (client: ScramjetClient, _self: Self) {
 				);
 			if (isInternalAttribute(qualifiedName)) {
 				return new client.native.NamedNodeMap(map).removeNamedItem(
-					"scramjet-attr"
+					"cloudglide-attr"
 				);
 			}
 
@@ -426,7 +426,7 @@ export default function (client: ScramjetClient, _self: Self) {
 			);
 		}
 	});
-	/* eslint-enable scramjet-core/intercept-brand-check */
+	/* eslint-enable cloudglide-core/intercept-brand-check */
 
 	// https://dom.spec.whatwg.org/#interface-attr
 	client.Intercept(class extends Attr {

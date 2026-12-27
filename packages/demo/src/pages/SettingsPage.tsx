@@ -88,7 +88,7 @@ const SettingsView: Component<
 			<div class="settings-header">
 				<h2>Demo Settings</h2>
 				<p>
-					Update runtime settings without rebuilding the demo. Wisp changes
+					Update runtime settings without rebuilding the demo. Transport and Wisp changes
 					apply to future requests only.
 				</p>
 			</div>
@@ -103,7 +103,7 @@ const SettingsView: Component<
 						this.wispUrlInput = (e.target as HTMLInputElement).value;
 					}}
 				/>
-				<span class="hint">Example: ws://localhost:4142/</span>
+				<span class="hint">Example: ws://localhost:4142/ — only used by the Epoxy/Libcurl transports.</span>
 			</label>
 
 			<label class="field">
@@ -120,7 +120,7 @@ const SettingsView: Component<
 					))}
 				</select>
 				<span class="hint">
-					Transport client used to dispatch outbound requests over Wisp.
+					CloudGlide Fetch (Vercel) needs no Wisp server and proxies through same-origin /api/proxy; Epoxy/Libcurl dispatch over Wisp and support WebSockets.
 				</span>
 			</label>
 

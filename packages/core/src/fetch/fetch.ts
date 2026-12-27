@@ -5,10 +5,10 @@ import {
 } from "@mercuryworkshop/proxy-transports";
 import {
 	BodyType,
-	ScramjetFetchHandler,
-	ScramjetFetchParsed,
-	ScramjetFetchRequest,
-	ScramjetFetchResponse,
+	CloudGlideFetchHandler,
+	CloudGlideFetchParsed,
+	CloudGlideFetchRequest,
+	CloudGlideFetchResponse,
 } from ".";
 import { rewriteUrl, unrewriteBlob, unrewriteUrl } from "@rewriters/url";
 import {
@@ -17,7 +17,7 @@ import {
 	parseQueryParams,
 	parseRequest,
 } from "./parse";
-import { ScramjetHeaders } from "@/shared";
+import { CloudGlideHeaders } from "@/shared";
 import { isDocument, isRedirect, normalizeContentType } from "./util";
 import { rewriteBody } from "./body";
 import { Tap } from "@/Tap";
@@ -41,9 +41,9 @@ import {
 } from "./clienthints";
 
 export async function doHandleFetch(
-	handler: ScramjetFetchHandler,
-	request: ScramjetFetchRequest
-): Promise<ScramjetFetchResponse> {
+	handler: CloudGlideFetchHandler,
+	request: CloudGlideFetchRequest
+): Promise<CloudGlideFetchResponse> {
 	const parsed = parseRequest(request, handler);
 	parsed.referrer = determineReferrer(handler, request, parsed);
 
@@ -83,7 +83,7 @@ export async function doHandleFetch(
 		location.searchParams.set(QP.referrerSource, parsed.referrer ?? "");
 
 		if (location.href !== request.rawUrl.href) {
-			const responseHeaders = new ScramjetHeaders();
+			const responseHeaders = new CloudGlideHeaders();
 			responseHeaders.set("location", location.href);
 			return {
 				body: "",
@@ -112,7 +112,7 @@ export async function doHandleFetch(
 	// reissued with the hints it named. A Cloudflare managed challenge answers
 	// its first navigation this way.
 	if (isTopLevelNavigation(parsed) && hintsReachable(parsed.url)) {
-		const first = ScramjetHeaders.fromRawHeaders(response.rawHeaders);
+		const first = CloudGlideHeaders.fromRawHeaders(response.rawHeaders);
 		acceptClientHints(parsed.url, first);
 		if (
 			(request.method === "GET" || request.method === "HEAD") &&
@@ -124,12 +124,12 @@ export async function doHandleFetch(
 			response = await doNetworkFetch(handler, request, parsed, newheaders);
 			acceptClientHints(
 				parsed.url,
-				ScramjetHeaders.fromRawHeaders(response.rawHeaders)
+				CloudGlideHeaders.fromRawHeaders(response.rawHeaders)
 			);
 		}
 	}
 
-	// set-cookie needs to take the raw headers. after this, we can flatten the headers into a ScramjetHeaders object
+	// set-cookie needs to take the raw headers. after this, we can flatten the headers into a CloudGlideHeaders object
 	await handleCookies(handler, request, parsed, response.rawHeaders);
 
 	const responseHeaders = await rewriteResponseHeaders(
@@ -224,10 +224,10 @@ export async function doHandleFetch(
 }
 
 export async function doNetworkFetch(
-	handler: ScramjetFetchHandler,
-	request: ScramjetFetchRequest,
-	parsed: ScramjetFetchParsed,
-	newheaders: ScramjetHeaders
+	handler: CloudGlideFetchHandler,
+	request: CloudGlideFetchRequest,
+	parsed: CloudGlideFetchParsed,
+	newheaders: CloudGlideHeaders
 ): Promise<BareResponse> {
 	const init = {
 		body: request.body,
@@ -284,10 +284,10 @@ function isBlobOrDataUrl(url: _URL): boolean {
 }
 
 async function handleBlobOrDataUrlFetch(
-	handler: ScramjetFetchHandler,
-	request: ScramjetFetchRequest,
-	parsed: ScramjetFetchParsed
-): Promise<ScramjetFetchResponse> {
+	handler: CloudGlideFetchHandler,
+	request: CloudGlideFetchRequest,
+	parsed: CloudGlideFetchParsed
+): Promise<CloudGlideFetchResponse> {
 	let dataUrl = request.rawUrl.pathname.substring(
 		handler.context.prefix.pathname.length
 	);
@@ -313,7 +313,7 @@ async function handleBlobOrDataUrlFetch(
 			response as BareResponse
 		);
 	}
-	const headers = ScramjetHeaders.fromRawHeaders(response.rawHeaders);
+	const headers = CloudGlideHeaders.fromRawHeaders(response.rawHeaders);
 	// carried before the normalisation and the isolation headers below, so the
 	// page reads back what the blob or data URL actually declared
 	attachCarriedHeaders(headers, response.rawHeaders);
@@ -337,9 +337,9 @@ async function handleBlobOrDataUrlFetch(
 }
 
 async function handleCookies(
-	handler: ScramjetFetchHandler,
-	request: ScramjetFetchRequest,
-	parsed: ScramjetFetchParsed,
+	handler: CloudGlideFetchHandler,
+	request: CloudGlideFetchRequest,
+	parsed: CloudGlideFetchParsed,
 	rawHeaders: RawHeaders
 ) {
 	const cookies = [];

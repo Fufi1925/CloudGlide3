@@ -3,7 +3,7 @@ import { serverTest } from "../testcommon.ts";
 // A request the browser sends straight to the site, bypassing the proxy,
 // carries the proxy page's own URL as its referer.
 const bypassed = (req: { headers: Record<string, any> }) =>
-	String(req.headers.referer ?? "").includes("/~/sj/");
+	String(req.headers.referer ?? "").includes("/~/cg/");
 
 const PNG = Buffer.from(
 	"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
@@ -138,8 +138,8 @@ export default [
 		},
 	}),
 	serverTest({
-		// one server serves both harnesses, so these count scramjet's requests alone
-		scramjetOnly: true,
+		// one server serves both harnesses, so these count cloudglide's requests alone
+		cloudglideOnly: true,
 		name: "linkheader-imagesrcset-preload-is-proxied",
 		start: async (server, port, { pass, fail }) => {
 			server.on("request", (req, res) => {
@@ -168,7 +168,7 @@ export default [
 		},
 	}),
 	serverTest({
-		scramjetOnly: true,
+		cloudglideOnly: true,
 		name: "linkheader-modulepreload-fetched-once",
 		start: async (server, port, { pass, fail }) => {
 			let hits = 0;

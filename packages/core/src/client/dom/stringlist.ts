@@ -1,5 +1,5 @@
 /**
- * `DOMStringList`s whose contents scramjet decides - `location.ancestorOrigins`,
+ * `DOMStringList`s whose contents cloudglide decides - `location.ancestorOrigins`,
  * whose native list names the proxy's frames rather than the site's.
  *
  * A list cannot be constructed, so what the page is handed is a Proxy over a
@@ -17,7 +17,7 @@
  * https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#the-domstringlist-interface
  */
 
-import { ScramjetClient } from "@client/index";
+import { CloudGlideClient } from "@client/index";
 import { Arguments, Returns, Type } from "@client/webidl";
 import { indexOf } from "@client/dom/attr";
 import {
@@ -37,7 +37,7 @@ import {
  * of it, the way a native list is a view of its owner's state.
  */
 export function wrapStringList(
-	client: ScramjetClient,
+	client: CloudGlideClient,
 	native: DOMStringList,
 	strings: string[]
 ): DOMStringList {
@@ -109,10 +109,10 @@ export function wrapStringList(
 	return wrapper;
 }
 
-export default function (client: ScramjetClient, _self: Self) {
+export default function (client: CloudGlideClient, _self: Self) {
 	const contents = client.box.stringListContents;
 
-	/* eslint-disable scramjet-core/intercept-brand-check --
+	/* eslint-disable cloudglide-core/intercept-brand-check --
 	   the early return answers only for a receiver found in `contents`, and
 	   nothing is put there but a wrapper made over a real list above. Every
 	   other receiver goes to `super`, which is the native's own brand check. */
@@ -147,5 +147,5 @@ export default function (client: ScramjetClient, _self: Self) {
 			return false;
 		}
 	});
-	/* eslint-enable scramjet-core/intercept-brand-check */
+	/* eslint-enable cloudglide-core/intercept-brand-check */
 }

@@ -1,8 +1,8 @@
-import { GlobalScope, ScramjetClient } from "@client/index";
+import { GlobalScope, CloudGlideClient } from "@client/index";
 import { String, Reflect_apply } from "@/shared/snapshot";
 import { Arguments, Returns, idlUSVString } from "@client/webidl";
 
-export default function (client: ScramjetClient) {
+export default function (client: CloudGlideClient) {
 	/**
 	 * The string one `urls` entry contributes.
 	 *

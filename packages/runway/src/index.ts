@@ -104,11 +104,11 @@ type ExpectedFailingTestsFile = {
 	tests: string[];
 };
 
-type HarnessKind = "scramjet" | "bare";
+type HarnessKind = "cloudglide" | "bare";
 
 type ConsistencyIssue = {
 	label: string;
-	scramjet?: any;
+	cloudglide?: any;
 	bare?: any;
 	reason: string;
 };
@@ -151,16 +151,16 @@ function createConsistencyTracker(requireBoth: boolean) {
 
 		if (
 			!entry.settled &&
-			"scramjet" in entry.values &&
+			"cloudglide" in entry.values &&
 			"bare" in entry.values
 		) {
-			const scramjetValue = entry.values.scramjet;
+			const cloudglideValue = entry.values.cloudglide;
 			const bareValue = entry.values.bare;
-			if (!isDeepStrictEqual(scramjetValue, bareValue)) {
+			if (!isDeepStrictEqual(cloudglideValue, bareValue)) {
 				entry.settled = true;
 				issues.push({
 					label: safeLabel,
-					scramjet: scramjetValue,
+					cloudglide: cloudglideValue,
 					bare: bareValue,
 					reason: "Values differ",
 				});
@@ -198,7 +198,7 @@ function createConsistencyTracker(requireBoth: boolean) {
 				if (!entry.settled) {
 					issues.push({
 						label,
-						scramjet: entry.values.scramjet,
+						cloudglide: entry.values.cloudglide,
 						bare: entry.values.bare,
 						reason: "Timed out waiting for both values",
 					});
@@ -521,7 +521,7 @@ async function runTestOnHarness(
 	await page.evaluate(
 		({ mode, debugTrampolines }) => {
 			const harness = window as any;
-			const config = harness.__runwayController?.scramjetConfig;
+			const config = harness.__runwayController?.cloudglideConfig;
 			if (!config) return;
 			if (!harness.__runwayIncumbencyDefaults) {
 				harness.__runwayIncumbencyDefaults = {
@@ -598,7 +598,7 @@ async function runTestOnHarness(
 		}
 
 		const runwayToken = crypto.randomUUID();
-		const testUrl = test.topLevelScramjet
+		const testUrl = test.topLevelCloudGlide
 			? runwayTestTargetUrl(test)
 			: appendRunwayToken(
 					runwayTestTargetUrl(test),
@@ -607,13 +607,13 @@ async function runTestOnHarness(
 				);
 		const harnessResultPromise = waitForResult(
 			timeout,
-			test.topLevelScramjet ? undefined : runwayToken
+			test.topLevelCloudGlide ? undefined : runwayToken
 		);
 		let result: TestResult;
 		let topLevelPage: Page | null = null;
 		let stopWatchingTopLevelPage: (() => void) | null = null;
 		let topLevelNavigationPromise: Promise<void> | null = null;
-		if (test.topLevelScramjet) {
+		if (test.topLevelCloudGlide) {
 			const proxiedUrl = await page.evaluate((url) => {
 				if (typeof (window as any).__runwayGetProxiedUrl === "function") {
 					return (window as any).__runwayGetProxiedUrl(url);
@@ -736,7 +736,7 @@ async function runTestOnHarness(
 		if (!page.isClosed())
 			await page.evaluate(() => {
 				const harness = window as any;
-				const config = harness.__runwayController?.scramjetConfig;
+				const config = harness.__runwayController?.cloudglideConfig;
 				const defaults = harness.__runwayIncumbencyDefaults;
 				if (!config || !defaults) return;
 				config.flags.incumbency = defaults.mode;
@@ -812,7 +812,7 @@ async function main() {
 	}
 	if (fastMode) {
 		console.log(
-			"⚡ Fast mode: reusing one scramjet harness instance per worker and skipping bare tests\n"
+			"⚡ Fast mode: reusing one cloudglide harness instance per worker and skipping bare tests\n"
 		);
 	}
 	if (updateFailingTests) {
@@ -831,17 +831,17 @@ async function main() {
 
 	const needsHarness = tests.some((test) => !test.directFn);
 	const needsBareHarness =
-		runBareTests && tests.some((test) => !test.directFn && !test.scramjetOnly);
-	let scramjetUrl = "";
+		runBareTests && tests.some((test) => !test.directFn && !test.cloudglideOnly);
+	let cloudglideUrl = "";
 	let bareUrl = "";
 	let browser: Browser | null = null;
 	if (needsHarness) {
 		// Start the harness servers
 		const { startHarness, PORT: HARNESS_PORT } =
-			await import("./harness/scramjet/index.ts");
+			await import("./harness/cloudglide/index.ts");
 		await startHarness();
-		scramjetUrl = `http://localhost:${HARNESS_PORT}`;
-		console.log(`📡 Scramjet harness running at ${scramjetUrl}`);
+		cloudglideUrl = `http://localhost:${HARNESS_PORT}`;
+		console.log(`📡 CloudGlide harness running at ${cloudglideUrl}`);
 		if (needsBareHarness) {
 			const { startBareHarness, BARE_PORT } =
 				await import("./harness/bare/index.ts");
@@ -868,7 +868,7 @@ async function main() {
 		console.error("💥 uncaught exception in a test server:", error);
 	});
 
-	const coverageEnabled = process.env.SCRAMJET_COVERAGE === "1";
+	const coverageEnabled = process.env.CLOUDGLIDE_COVERAGE === "1";
 	const coverageEntries: Array<{
 		url: string;
 		functions: any;
@@ -901,7 +901,7 @@ async function main() {
 			writeBlock(
 				[
 					`\n💥 FATAL: ${label} harness failed to initialize: ${statusText}`,
-					"   Check that scramjet is built and all dependencies are available.\n",
+					"   Check that cloudglide is built and all dependencies are available.\n",
 					ghaError(`Harness failed to initialize: ${label}: ${statusText}`),
 				],
 				process.stderr
@@ -924,17 +924,17 @@ async function main() {
 			value: any
 		) => Promise<void> = async () => {};
 		const workerNeedsBare = needsBareHarness;
-		const createPages = async (installScramjetBindings: boolean) => {
+		const createPages = async (installCloudGlideBindings: boolean) => {
 			if (!browser) {
 				throw new Error("Browser is unavailable for harness-based tests");
 			}
 			return {
-				scramjet: await createTestPage(browser, {
-					name: "scramjet",
+				cloudglide: await createTestPage(browser, {
+					name: "cloudglide",
 					onConsistent: (source, label, value) =>
 						consistencyHandler(source, label, value),
 					collectCoverage: coverageEnabled,
-					installBindings: installScramjetBindings,
+					installBindings: installCloudGlideBindings,
 				}),
 				bare: workerNeedsBare
 					? await createTestPage(browser, {
@@ -945,12 +945,12 @@ async function main() {
 					: null,
 			};
 		};
-		let scramjetBindingsInstalled = true;
+		let cloudglideBindingsInstalled = true;
 		let testPages = null as Awaited<ReturnType<typeof createPages>> | null;
 		let needsReload = true;
 
 		for (const test of takeTests()) {
-			const runBareForTest = runBareTests && !test.scramjetOnly;
+			const runBareForTest = runBareTests && !test.cloudglideOnly;
 			const consistencyTracker = createConsistencyTracker(runBareForTest);
 			consistencyHandler = consistencyTracker.handle;
 			if (!test.directFn && !fastMode && test.reloadHarness) {
@@ -969,29 +969,29 @@ async function main() {
 						result = { status: "pass" };
 					} else {
 						// Reload pages if needed (first run or after failure)
-						const desiredScramjetBindings = fastMode
+						const desiredCloudGlideBindings = fastMode
 							? true
-							: !test.topLevelScramjet;
+							: !test.topLevelCloudGlide;
 						if (
 							!testPages ||
 							needsReload ||
-							desiredScramjetBindings !== scramjetBindingsInstalled
+							desiredCloudGlideBindings !== cloudglideBindingsInstalled
 						) {
 							if (testPages) {
-								if (!testPages.scramjet.page.isClosed()) {
-									await flushCoverage(testPages.scramjet.page);
+								if (!testPages.cloudglide.page.isClosed()) {
+									await flushCoverage(testPages.cloudglide.page);
 								}
 								await Promise.all([
-									testPages.scramjet.cleanup(),
+									testPages.cloudglide.cleanup(),
 									testPages.bare?.cleanup(),
 								]);
 							}
-							scramjetBindingsInstalled = desiredScramjetBindings;
-							testPages = await createPages(scramjetBindingsInstalled);
+							cloudglideBindingsInstalled = desiredCloudGlideBindings;
+							testPages = await createPages(cloudglideBindingsInstalled);
 							await ensureHarnessReady(
-								testPages.scramjet.page,
-								scramjetUrl,
-								"Scramjet"
+								testPages.cloudglide.page,
+								cloudglideUrl,
+								"CloudGlide"
 							);
 							if (testPages.bare) {
 								await ensureHarnessReady(testPages.bare.page, bareUrl, "Bare");
@@ -1015,13 +1015,13 @@ async function main() {
 							started = true;
 						}
 
-						const scramjetPromise = runTestOnHarness(
-							testPages.scramjet.page,
-							testPages.scramjet.context,
-							testPages.scramjet.waitForResult,
-							testPages.scramjet.cancelWaitForResult,
-							testPages.scramjet.getOkCount,
-							testPages.scramjet.watchPage,
+						const cloudglidePromise = runTestOnHarness(
+							testPages.cloudglide.page,
+							testPages.cloudglide.context,
+							testPages.cloudglide.waitForResult,
+							testPages.cloudglide.cancelWaitForResult,
+							testPages.cloudglide.getOkCount,
+							testPages.cloudglide.watchPage,
 							test,
 							serverResult,
 							test.timeoutMs
@@ -1040,21 +1040,21 @@ async function main() {
 								)
 							: null;
 
-						const [scramjetResult, bareResult] = runBareForTest
-							? await Promise.all([scramjetPromise, barePromise!])
-							: [await scramjetPromise, null];
+						const [cloudglideResult, bareResult] = runBareForTest
+							? await Promise.all([cloudglidePromise, barePromise!])
+							: [await cloudglidePromise, null];
 
 						let computedResult: TestResult;
 						if (!runBareForTest) {
-							computedResult = scramjetResult;
+							computedResult = cloudglideResult;
 						} else if (
-							scramjetResult.status !== "pass" ||
+							cloudglideResult.status !== "pass" ||
 							bareResult!.status !== "pass"
 						) {
 							const failures: string[] = [];
-							if (scramjetResult.status !== "pass") {
+							if (cloudglideResult.status !== "pass") {
 								failures.push(
-									`scramjet: ${scramjetResult.message || scramjetResult.status}`
+									`cloudglide: ${cloudglideResult.message || cloudglideResult.status}`
 								);
 							}
 							if (bareResult!.status !== "pass") {
@@ -1065,7 +1065,7 @@ async function main() {
 							computedResult = {
 								status: "fail",
 								message: failures.join(" | "),
-								details: { scramjet: scramjetResult, bare: bareResult },
+								details: { cloudglide: cloudglideResult, bare: bareResult },
 							};
 						} else {
 							// Both sides have finished, so every value either will send is
@@ -1116,7 +1116,7 @@ async function main() {
 				const pages = testPages;
 				testPages = null;
 				await within(
-					Promise.all([pages?.scramjet.cleanup(), pages?.bare?.cleanup()]),
+					Promise.all([pages?.cloudglide.cleanup(), pages?.bare?.cleanup()]),
 					5000
 				);
 				await within(running, 5000);
@@ -1173,10 +1173,10 @@ async function main() {
 
 		if (testPages) {
 			await Promise.all([
-				testPages.scramjet.cleanup(),
+				testPages.cloudglide.cleanup(),
 				testPages.bare?.cleanup(),
 			]);
-			await flushCoverage(testPages.scramjet.page);
+			await flushCoverage(testPages.cloudglide.page);
 		}
 	};
 
@@ -1212,11 +1212,11 @@ async function main() {
 	await browser?.close();
 
 	if (coverageEnabled && needsHarness) {
-		const scramjetEntries = coverageEntries.filter((entry) =>
-			entry.url?.includes("/scramjet/scramjet.js")
+		const cloudglideEntries = coverageEntries.filter((entry) =>
+			entry.url?.includes("/cloudglide/cloudglide.js")
 		);
-		const scramjetRoot = path.resolve(__dirname, "..", "..", "..");
-		const coreRoot = path.join(scramjetRoot, "packages", "core");
+		const cloudglideRoot = path.resolve(__dirname, "..", "..", "..");
+		const coreRoot = path.join(cloudglideRoot, "packages", "core");
 		const allowedRoots = [
 			path.join(coreRoot, "src"),
 			path.join(coreRoot, "rewriter", "src"),
@@ -1227,18 +1227,18 @@ async function main() {
 		const { createCoverageMap } = istanbulCoverage as typeof istanbulCoverage;
 		const coverageMap = createCoverageMap({});
 
-		if (scramjetEntries.length > 0) {
-			const scramjetBundlePath = path.join(
+		if (cloudglideEntries.length > 0) {
+			const cloudglideBundlePath = path.join(
 				__dirname,
 				"..",
 				"node_modules",
 				"@mercuryworkshop",
-				"scramjet",
+				"cloudglide",
 				"dist",
-				"scramjet.js"
+				"cloudglide.js"
 			);
-			const mapPath = `${scramjetBundlePath}.map`;
-			const bundleSource = await readFile(scramjetBundlePath, "utf-8");
+			const mapPath = `${cloudglideBundlePath}.map`;
+			const bundleSource = await readFile(cloudglideBundlePath, "utf-8");
 			const rawMap = JSON.parse(await readFile(mapPath, "utf-8"));
 			rawMap.sourceRoot = "";
 			rawMap.sources = rawMap.sources.map((source: string) => {
@@ -1246,12 +1246,12 @@ async function main() {
 					.replace(/^webpack:\/\/\$?[^/]*\//, "")
 					.replace(/^\.?\//, "");
 				if (normalized.startsWith("packages/")) {
-					return path.join(scramjetRoot, normalized);
+					return path.join(cloudglideRoot, normalized);
 				}
 				return normalized;
 			});
-			for (const entry of scramjetEntries) {
-				const converter = v8toIstanbul(scramjetBundlePath, 0, {
+			for (const entry of cloudglideEntries) {
+				const converter = v8toIstanbul(cloudglideBundlePath, 0, {
 					source: bundleSource,
 					originalSource: bundleSource,
 					sourceMap: { sourcemap: rawMap },
@@ -1272,7 +1272,7 @@ async function main() {
 			if (normalizedPosix.includes("node_modules/")) continue;
 			if (!normalizedPosix.includes("packages/core/")) continue;
 			const resolved = normalizedPosix.startsWith("packages/")
-				? path.join(scramjetRoot, normalizedPosix)
+				? path.join(cloudglideRoot, normalizedPosix)
 				: filePath;
 			if (allowedRoots.some((root) => resolved.startsWith(root))) {
 				filteredCoverage[resolved] = data;
@@ -1280,7 +1280,7 @@ async function main() {
 		}
 
 		await writeFile(
-			path.join(coverageDir, "scramjet-coverage.json"),
+			path.join(coverageDir, "cloudglide-coverage.json"),
 			JSON.stringify(filteredCoverage, null, 2),
 			"utf-8"
 		);
@@ -1289,7 +1289,7 @@ async function main() {
 		const formatSummary = (item: typeof summary.lines) =>
 			`${item.pct.toFixed(1)}% (${item.covered}/${item.total})`;
 		console.log(
-			`\n📊 Scramjet TS coverage written to coverage/scramjet-coverage.json (${Object.keys(filteredCoverage).length} files)`
+			`\n📊 CloudGlide TS coverage written to coverage/cloudglide-coverage.json (${Object.keys(filteredCoverage).length} files)`
 		);
 		console.log(
 			`📈 Coverage summary: lines ${formatSummary(summary.lines)}, statements ${formatSummary(summary.statements)}, functions ${formatSummary(summary.functions)}, branches ${formatSummary(summary.branches)}`
@@ -1328,12 +1328,12 @@ async function main() {
 		}
 
 		await writeFile(
-			path.join(coverageDir, "scramjet-uncovered-functions.json"),
+			path.join(coverageDir, "cloudglide-uncovered-functions.json"),
 			JSON.stringify(uncoveredFunctions, null, 2),
 			"utf-8"
 		);
 		console.log(
-			`🧭 Uncovered functions written to coverage/scramjet-uncovered-functions.json (${uncoveredFunctions.length} entries)`
+			`🧭 Uncovered functions written to coverage/cloudglide-uncovered-functions.json (${uncoveredFunctions.length} entries)`
 		);
 	} else if (coverageEnabled) {
 		console.log(
@@ -1362,7 +1362,7 @@ async function main() {
 					name: r.test.name,
 					status: r.result.status,
 					message: r.result.message,
-					scramjet: side((r.result as any).details?.scramjet),
+					cloudglide: side((r.result as any).details?.cloudglide),
 					bare: side((r.result as any).details?.bare),
 					duration: r.duration,
 				})),

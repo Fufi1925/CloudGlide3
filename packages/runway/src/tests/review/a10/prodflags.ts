@@ -1,6 +1,6 @@
 import { basicTest } from "../../../testcommon.ts";
 
-// browser.js (packages/chrome/src/proxy/scramjet.ts) runs scramjet with
+// browser.js (packages/chrome/src/proxy/cloudglide.ts) runs cloudglide with
 // defaultConfigDev.flags, i.e. debugTrampolines: true. Measure under both.
 const js = `
 	const med = (a) => { a.sort((x, y) => x - y); return +a[a.length >> 1].toFixed(2); };
@@ -33,14 +33,14 @@ const on = basicTest({
 	name: "rv10-prodflags-perf-trampolines-on",
 	js,
 	autoPass: false,
-	scramjetOnly: true,
+	cloudglideOnly: true,
 });
 (on as any).debugTrampolines = true;
 const off = basicTest({
 	name: "rv10-prodflags-perf-trampolines-off",
 	js,
 	autoPass: false,
-	scramjetOnly: true,
+	cloudglideOnly: true,
 });
 (off as any).debugTrampolines = false;
 

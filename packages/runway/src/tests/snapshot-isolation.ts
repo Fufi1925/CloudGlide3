@@ -5,9 +5,9 @@ import { basicTest } from "../testcommon.ts";
 export default [
 	basicTest({
 		name: "snapshot-isolation-url-prototype",
-		scramjetOnly: true,
+		cloudglideOnly: true,
 		js: `
-			const c = window[Symbol.for("scramjet client global")];
+			const c = window[Symbol.for("cloudglide client global")];
 			const before = c.siteOrigin;
 			const d = Object.getOwnPropertyDescriptor(URL.prototype, "origin");
 			Object.defineProperty(URL.prototype, "origin", { get() { return "http://spoofed.invalid"; }, configurable: true });
@@ -24,7 +24,7 @@ export default [
 	}),
 	basicTest({
 		name: "snapshot-isolation-map-prototype",
-		scramjetOnly: true,
+		cloudglideOnly: true,
 		js: `
 			const real = Map.prototype.get;
 			let hits = 0;

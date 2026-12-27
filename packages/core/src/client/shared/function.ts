@@ -1,10 +1,10 @@
-import { ScramjetClient, ProxyCtx, Proxy } from "@client/index";
+import { CloudGlideClient, ProxyCtx, Proxy } from "@client/index";
 import { assertEvalAllowed } from "@client/csp";
 import { String } from "@/shared/snapshot";
 
 function rewriteFunction<T extends string, U extends "construct" | "apply">(
 	ctx: ProxyCtx<T, U>,
-	client: ScramjetClient
+	client: CloudGlideClient
 ) {
 	// CreateDynamicFunction converts arguments before the host CSP check, but
 	// parses them afterwards. Letting the native constructor parse first would
@@ -30,7 +30,7 @@ function rewriteFunction<T extends string, U extends "construct" | "apply">(
 	ctx.return(ctx.fn(content)());
 }
 
-export default function (client: ScramjetClient, _self: Self) {
+export default function (client: CloudGlideClient, _self: Self) {
 	const handler: Proxy = {
 		apply(ctx: ProxyCtx) {
 			rewriteFunction(ctx, client);

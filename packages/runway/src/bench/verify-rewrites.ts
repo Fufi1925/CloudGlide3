@@ -9,7 +9,7 @@ import path from "node:path";
 import { chromium } from "playwright";
 
 process.env.RUNWAY_PORT_BASE ??= "4580";
-const { startHarness, PORT } = await import("../harness/scramjet/index.ts");
+const { startHarness, PORT } = await import("../harness/cloudglide/index.ts");
 await startHarness();
 
 const FN = `function answer(a, b) { return location.host + ":" + (a + b); }`;
@@ -49,7 +49,7 @@ async function session(mark: boolean) {
 			// tag what is stored, to see it come back out
 			await page.evaluate(async () => {
 				for (const name of await caches.keys()) {
-					if (!name.startsWith("$scramjet$rewrites:")) continue;
+					if (!name.startsWith("$cloudglide$rewrites:")) continue;
 					const cache = await caches.open(name);
 					for (const req of await cache.keys()) {
 						const res = (await cache.match(req))!;
@@ -75,12 +75,12 @@ async function session(mark: boolean) {
 		const stored = await page.evaluate(async () => {
 			let n = 0;
 			for (const name of await caches.keys())
-				if (name.startsWith("$scramjet$rewrites:"))
+				if (name.startsWith("$cloudglide$rewrites:"))
 					n += (await (await caches.open(name)).keys()).length;
 			return n;
 		});
 		const prefix = await page.evaluate(
-			() => (window as any).__runwayScramjetFrame.prefix
+			() => (window as any).__runwayCloudGlideFrame.prefix
 		);
 		return { ...result, stored, prefix };
 	} finally {

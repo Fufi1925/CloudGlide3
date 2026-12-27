@@ -1,0 +1,188 @@
+/**
+ * CloudGlide — serverless fetch proxy (Vercel).
+ *
+ * This is the server half of the CloudGlide Fetch transport
+ * (`packages/demo/src/fetch-transport.ts`): instead of tunnelling raw TCP over
+ * a Wisp WebSocket (which serverless hosting cannot do), the browser sends each
+ * outbound request as a POST stream to this same-origin endpoint, and this
+ * function performs the real HTTP/HTTPS request with Node's http/https stack.
+ *
+ * Protocol
+ * --------
+ * Request  POST /api/proxy
+ *   x-cloudglide-url:     encodeURIComponent(target URL)
+ *   x-cloudglide-method:  HTTP method (GET, POST, ...)
+ *   x-cloudglide-headers: base64url(JSON of [[name, value], ...] raw headers)
+ *   body: raw request body bytes (may be empty)
+ *
+ * Response 200 (the real status is carried in a header so that 4xx/5xx from
+ * the target do not look like failures of this endpoint itself):
+ *   x-cloudglide-status:      target status code
+ *   x-cloudglide-status-text: encodeURIComponent(target status text)
+ *   x-cloudglide-headers:     base64url(JSON of target [[name, value], ...])
+ *   body: target body, streamed through
+ *
+ * On Vercel the default export is invoked as a Node.js function. The local
+ * preview server (`scripts/preview-server.ts`) imports `handleCloudGlideProxy`
+ * directly, so this file intentionally uses no Vercel-specific APIs and only
+ * erasable TypeScript syntax.
+ */
+import type { IncomingMessage, ServerResponse } from "node:http";
+import * as http from "node:http";
+import * as https from "node:https";
+
+/** Vercel function limit (seconds). Hobby plans allow up to 60. */
+export const maxDuration = 60;
+
+type RawHeaders = [string, string][];
+
+function sendError(res: ServerResponse, status: number, message: string): void {
+	if (!res.headersSent) {
+		res.writeHead(status, { "content-type": "application/json" });
+	}
+	res.end(JSON.stringify({ error: message }));
+}
+
+function readBody(req: IncomingMessage): Promise<Buffer> {
+	return new Promise((resolve, reject) => {
+		const chunks: Buffer[] = [];
+		req.on("data", (chunk: Buffer) => chunks.push(chunk));
+		req.on("end", () => resolve(Buffer.concat(chunks)));
+		req.on("error", reject);
+	});
+}
+
+export async function handleCloudGlideProxy(
+	req: IncomingMessage,
+	res: ServerResponse,
+): Promise<void> {
+	try {
+		if (req.method !== "POST") {
+			sendError(res, 405, "CloudGlide proxy expects POST requests");
+			return;
+		}
+
+		const urlHeader = req.headers["x-cloudglide-url"];
+		const methodHeader = req.headers["x-cloudglide-method"];
+		const headersHeader = req.headers["x-cloudglide-headers"];
+		if (typeof urlHeader !== "string" || !urlHeader) {
+			sendError(res, 400, "missing x-cloudglide-url header");
+			return;
+		}
+
+		const target = new URL(decodeURIComponent(urlHeader));
+		if (target.protocol !== "http:" && target.protocol !== "https:") {
+			sendError(res, 415, `unsupported target protocol: ${target.protocol}`);
+			return;
+		}
+
+		let rawHeaders: RawHeaders = [];
+		if (typeof headersHeader === "string" && headersHeader) {
+			const parsed: unknown = JSON.parse(
+				Buffer.from(headersHeader, "base64url").toString("utf8"),
+			);
+			if (!Array.isArray(parsed)) {
+				sendError(res, 400, "x-cloudglide-headers is not a header array");
+				return;
+			}
+			rawHeaders = parsed as RawHeaders;
+		}
+
+		const method =
+			typeof methodHeader === "string" && methodHeader
+				? methodHeader.toUpperCase()
+				: "GET";
+
+		const body = await readBody(req);
+
+		// Rebuild the header set for Node's http client. Duplicates (e.g. two
+		// Cookie headers) become string arrays, which Node sends as separate
+		// header lines. Content-Length is recomputed from the buffered body.
+		const headers: Record<string, string | string[]> = {};
+		for (const [name, value] of rawHeaders) {
+			const lower = name.toLowerCase();
+			if (lower === "content-length" || lower.startsWith("x-cloudglide-")) {
+				continue;
+			}
+			const existing = headers[lower];
+			if (existing === undefined) {
+				headers[lower] = value;
+			} else if (Array.isArray(existing)) {
+				existing.push(value);
+			} else {
+				headers[lower] = [existing, value];
+			}
+		}
+		if (body.length > 0) {
+			headers["content-length"] = String(body.length);
+		} else if (method === "POST" || method === "PUT" || method === "PATCH") {
+			headers["content-length"] = "0";
+		}
+
+		const lib = target.protocol === "https:" ? https : http;
+		const upstream = lib.request(
+			{
+				protocol: target.protocol,
+				hostname: target.hostname,
+				port: target.port || undefined,
+				path: `${target.pathname}${target.search}`,
+				method,
+				headers,
+				timeout: 30000,
+			},
+			(upRes) => {
+				const pairs: RawHeaders = [];
+				const raw = upRes.rawHeaders;
+				for (let i = 0; i + 1 < raw.length; i += 2) {
+					pairs.push([raw[i], raw[i + 1]]);
+				}
+				res.writeHead(200, {
+					"content-type": "application/octet-stream",
+					"cache-control": "no-store",
+					"x-cloudglide-status": String(upRes.statusCode ?? 502),
+					"x-cloudglide-status-text": encodeURIComponent(
+						upRes.statusMessage ?? "",
+					),
+					"x-cloudglide-headers": Buffer.from(
+						JSON.stringify(pairs),
+						"utf8",
+					).toString("base64url"),
+				});
+				upRes.on("error", () => res.destroy());
+				upRes.pipe(res);
+			},
+		);
+
+		upstream.on("timeout", () => {
+			upstream.destroy(
+				new Error(`timed out fetching ${target.href} (method ${method})`),
+			);
+		});
+		upstream.on("error", (err) => {
+			if (!res.headersSent) {
+				sendError(
+					res,
+					502,
+					`CloudGlide proxy failed to fetch ${target.href}: ${err.message}`,
+				);
+			} else {
+				res.destroy();
+			}
+		});
+
+		if (body.length > 0) {
+			upstream.write(body);
+		}
+		upstream.end();
+	} catch (err) {
+		sendError(
+			res,
+			500,
+			err instanceof Error ? err.message : "unknown CloudGlide proxy error",
+		);
+	}
+}
+
+export default function handler(req: IncomingMessage, res: ServerResponse): void {
+	void handleCloudGlideProxy(req, res);
+}

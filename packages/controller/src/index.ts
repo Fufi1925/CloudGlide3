@@ -1,4 +1,4 @@
-import { type MethodsDefinition, RpcHelper } from "@mercuryworkshop/rpc";
+import { type MethodsDefinition, RpcHelper } from "@cloudglide3/rpc";
 import {
 	BareResponse,
 	type ProxyTransport,
@@ -6,22 +6,22 @@ import {
 import { deepmerge } from "@fastify/deepmerge";
 import {
 	CookieJar,
-	defaultConfig as scramjetDefaultConfig,
+	defaultConfig as cloudglideDefaultConfig,
 	rewriteUrl,
-	ScramjetFetchHandler,
-	ScramjetHeaders,
+	CloudGlideFetchHandler,
+	CloudGlideHeaders,
 	setWasm,
 	splitFragment,
 	Tap,
 	type CookieSyncOptions,
 	type FetchHooks,
-	type ScramjetConfig,
-	type ScramjetContext,
-	type ScramjetFlags,
-	type ScramjetInterface,
+	type CloudGlideConfig,
+	type CloudGlideContext,
+	type CloudGlideFlags,
+	type CloudGlideInterface,
 	Plugin,
 	unrewriteUrl,
-} from "@mercuryworkshop/scramjet";
+} from "@cloudglide3/cloudglide";
 import { CONTROLLERFRAME } from "./symbols";
 import type {
 	FrameInitHooks,
@@ -33,12 +33,12 @@ import type {
 	WebSocketMessage,
 	FrameErrorHooks,
 } from "./types";
-import { assertRuntimeScramjetVersion } from "./version";
+import { assertRuntimeCloudGlideVersion } from "./version";
 
 export { versionInfo } from "./version";
 export type Config = {
 	prefix: string;
-	scramjetPath: string;
+	cloudglidePath: string;
 	injectPath: string;
 	wasmPath: string;
 	virtualWasmPath: string;
@@ -46,11 +46,11 @@ export type Config = {
 };
 
 export const config: Config = {
-	prefix: "/~/sj/",
-	scramjetPath: "/scramjet/scramjet.js",
+	prefix: "/~/cg/",
+	cloudglidePath: "/cloudglide/cloudglide.js",
 	injectPath: "/controller/controller.inject.js",
-	wasmPath: "/scramjet/scramjet.wasm",
-	virtualWasmPath: "scramjet.wasm.js",
+	wasmPath: "/cloudglide/cloudglide.wasm",
+	virtualWasmPath: "cloudglide.wasm.js",
 	codec: {
 		encode: (url: string) => {
 			if (!url) return url;
@@ -65,11 +65,11 @@ export const config: Config = {
 	},
 };
 
-const scramjetConfig: Partial<ScramjetConfig> = {
+const cloudglideConfig: Partial<CloudGlideConfig> = {
 	flags: {
-		...scramjetDefaultConfig.flags,
+		...cloudglideDefaultConfig.flags,
 	},
-	maskedfiles: ["inject.js", "scramjet.wasm.js"],
+	maskedfiles: ["inject.js", "cloudglide.wasm.js"],
 };
 
 type PersistedCookieState = {
@@ -90,10 +90,10 @@ export class ManagedPlugin extends Plugin {
 	}
 }
 
-const COOKIE_DB_NAME = "__scramjet_controller";
+const COOKIE_DB_NAME = "__cloudglide_controller";
 const COOKIE_STORE_NAME = "state";
 const COOKIE_STATE_KEY = "cookies";
-const BROADCASTCHANNEL_NAME = "__scramjet_controller_channel";
+const BROADCASTCHANNEL_NAME = "__cloudglide_controller_channel";
 
 let cookieDbPromise: Promise<IDBDatabase> | null = null;
 
@@ -205,7 +205,7 @@ type ControllerInit = {
 	serviceworker: ServiceWorker;
 	transport: ProxyTransport;
 	config?: Partial<Config>;
-	scramjetConfig?: Partial<ScramjetConfig>;
+	cloudglideConfig?: Partial<CloudGlideConfig>;
 };
 
 type FrameOptions = {
@@ -214,13 +214,13 @@ type FrameOptions = {
 	 * Overrides of the controller's flags for this frame, and for everything
 	 * loaded in it: its subframes and workers run with the same flags.
 	 */
-	flags?: Partial<ScramjetFlags>;
+	flags?: Partial<CloudGlideFlags>;
 };
 
 export class Controller {
 	id: string;
 	config: Config;
-	scramjetConfig: ScramjetConfig;
+	cloudglideConfig: CloudGlideConfig;
 	prefix: string;
 	cookieJar = new CookieJar();
 	frames: Frame[] = [];
@@ -256,7 +256,7 @@ export class Controller {
 		void this.loadSavedCookies();
 	};
 
-	private async loadScramjetWasm() {
+	private async loadCloudGlideWasm() {
 		if (this.wasmAlreadyFetched) {
 			return;
 		}
@@ -305,7 +305,7 @@ export class Controller {
 					];
 				}
 
-				const sjheaders = ScramjetHeaders.fromRawHeaders(data.initialHeaders);
+				const sjheaders = CloudGlideHeaders.fromRawHeaders(data.initialHeaders);
 
 				const fetchresponse = await frame.fetchHandler.handleFetch({
 					initialHeaders: sjheaders,
@@ -450,14 +450,14 @@ export class Controller {
 	};
 
 	constructor(public init: ControllerInit) {
-		assertRuntimeScramjetVersion();
+		assertRuntimeCloudGlideVersion();
 		this.id = makeId();
 		this.config = deepMerge(config, init.config || {}) as Config;
-		this.scramjetConfig = deepMerge(scramjetConfig, scramjetDefaultConfig);
-		this.scramjetConfig = deepMerge(
-			this.scramjetConfig,
-			init.scramjetConfig || {}
-		) as ScramjetConfig;
+		this.cloudglideConfig = deepMerge(cloudglideConfig, cloudglideDefaultConfig);
+		this.cloudglideConfig = deepMerge(
+			this.cloudglideConfig,
+			init.cloudglideConfig || {}
+		) as CloudGlideConfig;
 		this.prefix = this.config.prefix + this.id + "/";
 		this.serviceWorkerController = init.serviceworker;
 
@@ -465,7 +465,7 @@ export class Controller {
 			new Promise<void>((resolve) => {
 				this.readyResolve = resolve;
 			}),
-			this.loadScramjetWasm(),
+			this.loadCloudGlideWasm(),
 			this.loadSavedCookies(true),
 		]).then(() => undefined);
 
@@ -662,13 +662,13 @@ function base64Encode(text: string) {
 
 function yieldGetInjectScripts(
 	config: Config,
-	sjconfig: ScramjetConfig,
+	sjconfig: CloudGlideConfig,
 	prefix: URL,
 	cookieJar: CookieJar,
 	codecEncode: (input: string) => string,
 	codecDecode: (input: string) => string
 ) {
-	const getInjectScripts: ScramjetInterface["getInjectScripts"] = (
+	const getInjectScripts: CloudGlideInterface["getInjectScripts"] = (
 		meta,
 		_root,
 		htmlcontext,
@@ -686,14 +686,14 @@ function yieldGetInjectScripts(
 			);
 		}
 		return [
-			script(config.scramjetPath),
+			script(config.cloudglidePath),
 			script(prefix.href + config.virtualWasmPath),
 			script(config.injectPath),
 			script(
 				"data:text/javascript;charset=utf-8;base64," +
 					base64Encode(`
-					document.querySelectorAll("script[scramjet-injected]").forEach(script => script.remove());
-					$scramjetController.load({
+					document.querySelectorAll("script[cloudglide-injected]").forEach(script => script.remove());
+					$cloudglideController.load({
 						config: ${JSON.stringify(config)},
 						sjconfig: ${JSON.stringify(sjconfig)},
 						prefix: new URL("${prefix.href}"),
@@ -718,23 +718,23 @@ export class Frame {
 	 * The controller's config with this frame's flags applied. A frame with its
 	 * own flags takes a copy when it is created.
 	 */
-	scramjetConfig: ScramjetConfig;
-	fetchHandler: ScramjetFetchHandler;
+	cloudglideConfig: CloudGlideConfig;
+	fetchHandler: CloudGlideFetchHandler;
 	hooks: {
 		fetch: FetchHooks;
 		init: FrameInitHooks;
 		error: FrameErrorHooks;
 	};
 
-	get context(): ScramjetContext {
+	get context(): CloudGlideContext {
 		return {
-			config: this.scramjetConfig,
+			config: this.cloudglideConfig,
 			prefix: new URL(this.prefix, location.href),
 			cookieJar: this.controller.cookieJar,
 			interface: {
 				getInjectScripts: yieldGetInjectScripts(
 					this.controller.config,
-					this.scramjetConfig,
+					this.cloudglideConfig,
 					new URL(this.prefix, location.href),
 					this.controller.cookieJar,
 					this.controller.config.codec.encode,
@@ -743,13 +743,13 @@ export class Frame {
 				getWorkerInjectScripts: (meta, type, script) => {
 					let str = "";
 
-					str += script(this.controller.config.scramjetPath);
+					str += script(this.controller.config.cloudglidePath);
 					str += script(this.prefix + this.controller.config.virtualWasmPath);
 					str += script(
 						"data:text/javascript;charset=utf-8;base64," +
 							base64Encode(`
 					(()=>{
-						const { ScramjetClient, CookieJar, setWasm } = $scramjet;
+						const { CloudGlideClient, CookieJar, setWasm } = $cloudglide;
 
 						setWasm(
 							Uint8Array.fromBase64
@@ -758,7 +758,7 @@ export class Frame {
 						);
 						delete self.WASM;
 
-						const sjconfig = ${JSON.stringify(this.scramjetConfig)};
+						const sjconfig = ${JSON.stringify(this.cloudglideConfig)};
 						const prefix = new URL("${this.prefix}", location.href);
 
 						const context = {
@@ -770,7 +770,7 @@ export class Frame {
 							},
 						};
 
-						const client = new ScramjetClient(globalThis, {
+						const client = new CloudGlideClient(globalThis, {
 							context,
 							transport: null,
 						});
@@ -798,14 +798,14 @@ export class Frame {
 		this.prefix = this.controller.prefix + this.id + "/";
 		// without overrides the frame shares the controller's config, so changes
 		// to it still reach the frame
-		this.scramjetConfig = options.flags
+		this.cloudglideConfig = options.flags
 			? {
-					...controller.scramjetConfig,
-					flags: { ...controller.scramjetConfig.flags, ...options.flags },
+					...controller.cloudglideConfig,
+					flags: { ...controller.cloudglideConfig.flags, ...options.flags },
 				}
-			: controller.scramjetConfig;
+			: controller.cloudglideConfig;
 
-		this.fetchHandler = new ScramjetFetchHandler({
+		this.fetchHandler = new CloudGlideFetchHandler({
 			crossOriginIsolated: self.crossOriginIsolated,
 			context: this.context,
 			transport: controller.transport,

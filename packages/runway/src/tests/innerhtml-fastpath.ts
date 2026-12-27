@@ -29,7 +29,7 @@ const PNG = Buffer.from(
 
 export default [
 	serverTest({
-		scramjetOnly: true,
+		cloudglideOnly: true,
 		name: "innerhtml-fastpath-still-rewrites",
 		start: async (server, port, { pass, fail }) => {
 			const seen = new Set<string>();

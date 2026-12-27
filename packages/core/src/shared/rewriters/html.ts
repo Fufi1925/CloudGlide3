@@ -18,7 +18,7 @@ import { URLMeta, frozenBaseUrl, rewriteUrl } from "@rewriters/url";
 import { rewriteCss, unrewriteCss } from "@rewriters/css";
 import { rewriteJs } from "@rewriters/js";
 import { rewriteImportMap } from "@rewriters/importmap";
-import { ScramjetContext } from "@/shared";
+import { CloudGlideContext } from "@/shared";
 import { applyHtmlRule, htmlRules } from "@/shared/htmlRules";
 import { scanFragment } from "@rewriters/fragmentscan";
 import { base64Decode, bytesToBase64 } from "@/shared/util";
@@ -57,15 +57,15 @@ export type ForeignContext = "svg" | "math" | "html";
  * Where a script element's original source is kept, in base64.
  *
  * Under the prefix every internal attribute shares, so it is hidden like the
- * rest - but not under the `scramjet-attr-` a mirror is named with. As
- * `scramjet-attr-script-source-src` it was also the mirror of a page's own
+ * rest - but not under the `cloudglide-attr-` a mirror is named with. As
+ * `cloudglide-attr-script-source-src` it was also the mirror of a page's own
  * `script-source-src` attribute, and every lookup of that name found the
  * source instead.
  */
-export const SCRIPT_SOURCE_ATTRIBUTE = "scramjet-attr_script-source";
+export const SCRIPT_SOURCE_ATTRIBUTE = "cloudglide-attr_script-source";
 
 /** The name the mirror of `attr` is kept under. */
-const mirrorName = (attr: string) => `scramjet-attr-${attr}`;
+const mirrorName = (attr: string) => `cloudglide-attr-${attr}`;
 
 // Initialized on first rewrite because htmlRules imports rewriteHtml from this
 // module. Keep rule order, but avoid enumerating every rule for every element.
@@ -114,7 +114,7 @@ function replaceAttribute(
 }
 
 export type HtmlContext = {
-	// should we inject scramjet scripts at the top of the document?
+	// should we inject cloudglide scripts at the top of the document?
 	loadScripts: boolean;
 	// did the document come from the service worker, or from document.write/innerHTML?
 	inline: boolean;
@@ -148,7 +148,7 @@ export class IncrementalHtmlRewriter {
 	private ended = false;
 
 	constructor(
-		private readonly context: ScramjetContext,
+		private readonly context: CloudGlideContext,
 		private readonly meta: URLMeta,
 		private readonly htmlcontext: HtmlContext
 	) {
@@ -278,7 +278,7 @@ export class StreamingHtmlRewriter {
 	} | null = null;
 
 	constructor(
-		private readonly context: ScramjetContext,
+		private readonly context: CloudGlideContext,
 		private readonly meta: URLMeta,
 		private readonly htmlcontext: HtmlContext
 	) {
@@ -349,7 +349,7 @@ export class StreamingHtmlRewriter {
 		this.injected = true;
 		if (!this.htmlcontext.loadScripts) return;
 		const script = (src: string) =>
-			new Element("script", { src, "scramjet-injected": "true" });
+			new Element("script", { src, "cloudglide-injected": "true" });
 		const scripts = this.context.interface.getInjectScripts(
 			this.meta,
 			// nothing reads the root; there is none yet to give
@@ -495,7 +495,7 @@ function attributeList(element: Element) {
  * document and the markup it came from, so a context with any gets the
  * whole-document rewrite.
  */
-export function htmlRewriterHooked(context: ScramjetContext): boolean {
+export function htmlRewriterHooked(context: CloudGlideContext): boolean {
 	const hooks = context.hooks?.rewriter.html as any;
 	const tapped = (hook: any) => hook?.tap.callbacks[hook.key]?.length > 0;
 
@@ -516,7 +516,7 @@ function isParserWhitespace(data: string): boolean {
 
 function rewriteHtmlInner(
 	html: string | ChildNode,
-	context: ScramjetContext,
+	context: CloudGlideContext,
 	meta: URLMeta,
 	htmlcontext: HtmlContext
 ) {
@@ -601,7 +601,7 @@ function rewriteHtmlInner(
 
 	if (htmlcontext.loadScripts) {
 		const script = (src: string) =>
-			new Element("script", { src, "scramjet-injected": "true" });
+			new Element("script", { src, "cloudglide-injected": "true" });
 		const injectScripts = context.interface.getInjectScripts(
 			meta,
 			root,
@@ -699,7 +699,7 @@ let triggerNameMax = 0;
  */
 export function fragmentNeedsRewrite(
 	html: string,
-	context: ScramjetContext
+	context: CloudGlideContext
 ): boolean {
 	if (htmlRewriterHooked(context)) return true;
 
@@ -721,7 +721,7 @@ export function fragmentNeedsRewrite(
 
 export function rewriteHtml(
 	html: string,
-	context: ScramjetContext,
+	context: CloudGlideContext,
 	meta: URLMeta,
 	htmlcontext: HtmlContext
 ) {
@@ -741,14 +741,14 @@ export function rewriteHtml(
  * markup comes back with the rewritten stylesheet still in it, which is a
  * difference the page can see in `innerHTML`. Every client call passes one.
  */
-// everything unrewriteHtml undoes: an attribute scramjet added, or a style
+// everything unrewriteHtml undoes: an attribute cloudglide added, or a style
 // element's text
 // (looked for in a lowercased copy, not with a RegExp: a match would leave the
 // rewritten serialization in the page's `RegExp.input`)
 function mayNeedUnrewrite(html: string): boolean {
 	const lower = String_toLowerCase(html);
 	return (
-		String_indexOf(lower, "scramjet-") !== -1 ||
+		String_indexOf(lower, "cloudglide-") !== -1 ||
 		String_indexOf(lower, "<style") !== -1
 	);
 }
@@ -756,7 +756,7 @@ function mayNeedUnrewrite(html: string): boolean {
 export function unrewriteHtml(
 	html: string,
 	foreignContext?: ForeignContext,
-	context?: ScramjetContext
+	context?: CloudGlideContext
 ) {
 	// none of it there: the serialization is the page's already, and the
 	// browser's own is a closer one than a reparse rendered back out
@@ -782,17 +782,17 @@ export function unrewriteHtml(
 
 				// The marker put on a script the rewriter injected. It is not a
 				// mirror, so the prefix branch below never sees it: it does not
-				// start with `scramjet-attr-`. No browser has an attribute by
-				// that name and nothing outside scramjet should read it, but it
+				// start with `cloudglide-attr-`. No browser has an attribute by
+				// that name and nothing outside cloudglide should read it, but it
 				// survived into the serialised output, where anything
 				// fingerprinting an element by its attribute names can see it.
-				if (lower === "scramjet-injected" && node.name === "script") {
+				if (lower === "cloudglide-injected" && node.name === "script") {
 					delete attribs[key];
 					continue;
 				}
 
-				if (String_startsWith(lower, "scramjet-attr-")) {
-					attribs[String_slice(key, "scramjet-attr-".length)] = attribs[key];
+				if (String_startsWith(lower, "cloudglide-attr-")) {
+					attribs[String_slice(key, "cloudglide-attr-".length)] = attribs[key];
 					delete attribs[key];
 				}
 			}
@@ -857,7 +857,7 @@ function adoptBaseElement(href: string, meta: URLMeta) {
 
 function traverseParsedHtml(
 	node: AnyNode,
-	context: ScramjetContext,
+	context: CloudGlideContext,
 	meta: URLMeta
 ): AnyNode {
 	if (node.type !== ElementType.Tag) {
@@ -977,7 +977,7 @@ function traverseParsedHtml(
 
 function traverseChildren(
 	node: Document | Element | CDATA,
-	context: ScramjetContext,
+	context: CloudGlideContext,
 	meta: URLMeta
 ) {
 	for (let index = 0; index < node.children.length; index++) {
@@ -996,7 +996,7 @@ function traverseChildren(
  */
 export function rewriteSrcset(
 	srcset: string,
-	context: ScramjetContext,
+	context: CloudGlideContext,
 	meta: URLMeta
 ) {
 	const isSpace = (c: string) =>
@@ -1060,7 +1060,7 @@ const windowHandlerElements = ["body", "frameset"];
  * nothing at all when a listener would never have seen it.
  *
  * The browser compiles the attribute as a function of `event` and calls it
- * with the real event itself, past every listener wrapper scramjet has. So
+ * with the real event itself, past every listener wrapper cloudglide has. So
  * the stand-in has to be made from inside: `event` is rebound to it before a
  * line of the page's code runs. The function answers itself for an event to
  * drop, since a falsy value is one a handler can be given. Only on the
@@ -1068,7 +1068,7 @@ const windowHandlerElements = ["body", "frameset"];
  * an assignment there would replace `window.event`.
  */
 export function eventHandlerPrelude(
-	context: ScramjetContext,
+	context: CloudGlideContext,
 	element: string,
 	attribute: string
 ): string {

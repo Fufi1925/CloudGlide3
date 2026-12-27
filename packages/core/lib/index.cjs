@@ -2,6 +2,6 @@
 
 const { resolve } = require("node:path");
 
-const scramjetPath = resolve(__dirname, "..", "dist");
+const cloudglidePath = resolve(__dirname, "..", "dist");
 
-exports.scramjetPath = scramjetPath;
+exports.cloudglidePath = cloudglidePath;

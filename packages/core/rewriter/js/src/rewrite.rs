@@ -57,12 +57,12 @@ pub(crate) enum RewriteType<'alloc: 'data, 'data> {
 		computed: bool,
 		throws: bool,
 	},
-	/// `location` -> `$sj_location`
+	/// `location` -> `$cg_location`
 	RewriteProperty {
 		ident: Atom<'data>,
 	},
 
-	/// `location` -> `$sj_location: location`
+	/// `location` -> `$cg_location: location`
 	RebindProperty {
 		ident: Atom<'data>,
 		tempvar: bool,
@@ -80,15 +80,15 @@ pub(crate) enum RewriteType<'alloc: 'data, 'data> {
 
 	// dead code only if debug is disabled
 	#[allow(dead_code)]
-	/// `$scramerr(name)`
-	ScramErr {
+	/// `$cloudglideerr(name)`
+	CloudGlideErr {
 		ident: Atom<'data>,
 	},
 	/// `eval(cfg.rewritefn(inner))`
 	Eval {
 		inner: Span,
 	},
-	/// `((t)=>$scramjet$tryset(name,"op",t)||(name op t))(rhs)`
+	/// `((t)=>$cloudglide$tryset(name,"op",t)||(name op t))(rhs)`
 	Assignment {
 		name: Atom<'data>,
 		rhs: Span,
@@ -330,7 +330,7 @@ impl<'alloc: 'data, 'data> RewriteType<'alloc, 'data> {
 			}
 			Self::ImportFn => smallvec![change!(span, ImportFn)],
 			Self::MetaFn => smallvec![change!(span, MetaFn)],
-			Self::ScramErr { ident } => smallvec![change!(span!(end), ScramErrFn { ident })],
+			Self::CloudGlideErr { ident } => smallvec![change!(span!(end), CloudGlideErrFn { ident })],
 			Self::Eval { inner } => smallvec![
 				change!(Span::new(inner.start, inner.start), EvalRewriteFn),
 				change!(

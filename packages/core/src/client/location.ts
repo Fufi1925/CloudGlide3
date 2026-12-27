@@ -1,4 +1,4 @@
-import { ScramjetClient } from "@client/index";
+import { CloudGlideClient } from "@client/index";
 import { Tap } from "@/Tap";
 import { iswindow } from "@client/entry";
 import { wrapStringList } from "@client/dom/stringlist";
@@ -16,15 +16,15 @@ import {
  * The serialized origin of every document this one is nested in, parent
  * first: the ancestor origins list.
  *
- * Walked through scramjet's frames rather than the real tree, and stopped at
- * the first parent scramjet does not control - the embedder the site is
+ * Walked through cloudglide's frames rather than the real tree, and stopped at
+ * the first parent cloudglide does not control - the embedder the site is
  * presented as top-level in, which is also where `window.top` stops. Each
  * origin is serialized the way `MessageEvent.origin` serializes it, so an
  * opaque one (a sandboxed frame, a `data:` document) says "null".
  *
  * https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-location-ancestor-origins-list
  */
-function collectAncestorOrigins(client: ScramjetClient): string[] {
+function collectAncestorOrigins(client: CloudGlideClient): string[] {
 	const origins: string[] = [];
 	let parent = client.parentFrame();
 	while (typeof parent === "object") {
@@ -35,7 +35,7 @@ function collectAncestorOrigins(client: ScramjetClient): string[] {
 	return origins;
 }
 
-export function createLocationProxy(client: ScramjetClient, self: GlobalThis) {
+export function createLocationProxy(client: CloudGlideClient, self: GlobalThis) {
 	const Location = iswindow ? self.Location : self.WorkerLocation;
 	// location cannot be Proxy()d
 	const fakeLocation: any = {};
@@ -161,7 +161,7 @@ export function createLocationProxy(client: ScramjetClient, self: GlobalThis) {
 
 	// https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-location-ancestororigins
 	//
-	// The native list names the frames scramjet runs in, so it cannot be handed
+	// The native list names the frames cloudglide runs in, so it cannot be handed
 	// over. It is the same object on every read for as long as the frame is in
 	// its tree, and Chrome answers with a new, empty one once it is not - so
 	// the list here lasts as long as the native one it stands for.

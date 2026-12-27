@@ -2,7 +2,7 @@
 //   [--profile dir] [--settle 3000] [--json out.json] [--base root]
 //   [--latency ms] [--kbps n]
 //
-// loads recorded sites (src/bench/record.ts) bare and through scramjet from the
+// loads recorded sites (src/bench/record.ts) bare and through cloudglide from the
 // same local replay, and reports paint/load timings and main-thread cost.
 import fs from "node:fs";
 import path from "node:path";
@@ -25,16 +25,16 @@ const jsonOut = opt("json", "");
 const REPLAY_PORT = 4590;
 
 process.env.RUNWAY_PORT_BASE ??= "4580";
-const { startHarness, PORT } = await import("../harness/scramjet/index.ts");
-// --base <root>: a second harness serving another scramjet checkout's build,
+const { startHarness, PORT } = await import("../harness/cloudglide/index.ts");
+// --base <root>: a second harness serving another cloudglide checkout's build,
 // as mode "base"
 const baseRoot = opt("base", "");
 let BASE_PORT = 0;
 if (baseRoot) {
 	const saved = { ...process.env };
 	process.env.RUNWAY_PORT_BASE = String(PORT + 4);
-	process.env.RUNWAY_SCRAMJET_ROOT = baseRoot;
-	const base = await import("../harness/scramjet/index.ts?base");
+	process.env.RUNWAY_CLOUDGLIDE_ROOT = baseRoot;
+	const base = await import("../harness/cloudglide/index.ts?base");
 	BASE_PORT = base.PORT;
 	await base.startHarness();
 	process.env = saved;
@@ -163,7 +163,7 @@ async function runOnce(
 			const iframe = await page.$("#testframe");
 			frame = (await iframe!.contentFrame())!;
 			const loaded = page.waitForEvent("framenavigated", {
-				predicate: (f) => f === frame && f.url().includes("/~/sj/"),
+				predicate: (f) => f === frame && f.url().includes("/~/cg/"),
 				timeout: 60000,
 			});
 			await page.evaluate((u) => (window as any).__runwayNavigate(u), url);

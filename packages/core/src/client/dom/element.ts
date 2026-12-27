@@ -6,7 +6,7 @@
  * https://dom.spec.whatwg.org/#interface-element
  */
 
-import { ScramjetClient } from "@client/index";
+import { CloudGlideClient } from "@client/index";
 import { Arguments, Returns } from "@client/webidl";
 import {
 	isInternalAttribute,
@@ -19,7 +19,7 @@ import {
 import { String } from "@/shared/snapshot";
 import { rewriteAttributeSelectors } from "@client/selectors";
 
-export default function (client: ScramjetClient, _self: Self) {
+export default function (client: CloudGlideClient, _self: Self) {
 	const attrs = client.attributes;
 
 	const invalidName = (name: string, member: string) =>

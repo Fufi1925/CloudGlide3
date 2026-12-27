@@ -6,13 +6,13 @@ import {
 	String_toLowerCase,
 	_Uint8Array,
 } from "@/shared/snapshot";
-import { SCRAMJETCLIENT } from "@/symbols";
+import { CLOUDGLIDECLIENT } from "@/symbols";
 // type-only: `client.ts` imports from here, and a value import would close the
 // cycle at runtime
-import type { ScramjetClient } from "./client";
+import type { CloudGlideClient } from "./client";
 import { dictionaryReader } from "./webidl";
 
-const GENERATED_NAME_PREFIX = "scramjet-frame-";
+const GENERATED_NAME_PREFIX = "cloudglide-frame-";
 
 /**
  * A name for the emulated top-level's frame when it has none, so that targets
@@ -52,7 +52,7 @@ export function getOwnPropertyDescriptorHandler(target, prop) {
  *
  */
 export function openWindowSteps(
-	client: ScramjetClient,
+	client: CloudGlideClient,
 	nativeOpen: (
 		url?: string,
 		target?: string,
@@ -90,8 +90,8 @@ export function openWindowSteps(
 	const realwin = nativeOpen(href, target, features);
 	if (!realwin) return realwin;
 
-	// i don't believe it's possible for a just-opened window to already have scramjet loaded but guard just in case
-	if (!(SCRAMJETCLIENT in realwin)) {
+	// i don't believe it's possible for a just-opened window to already have cloudglide loaded but guard just in case
+	if (!(CLOUDGLIDECLIENT in realwin)) {
 		client.init.hookSubcontext(realwin as Self);
 	}
 

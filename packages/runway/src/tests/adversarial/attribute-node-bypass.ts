@@ -21,7 +21,7 @@ import { serverTest } from "../../testcommon.ts";
 // subresource fetched from the user's own address, and nothing in
 // `dom/element.ts` says so, so it is worth a guard.
 //
-// The server is the oracle: a request scramjet issued arrives with the
+// The server is the oracle: a request cloudglide issued arrives with the
 // *site's* URL as its Referer, and one the browser issued from the proxy
 // document arrives with the proxy's. Nothing the page can read tells them
 // apart - `getAttribute`, `getAttributeNames` and `outerHTML` all report the
@@ -52,10 +52,10 @@ export default [
 				res.writeHead(200, { "Content-Type": "application/javascript" });
 				res.end("");
 
-				// a request scramjet issued carries the *site's* URL as its
+				// a request cloudglide issued carries the *site's* URL as its
 				// Referer; one the browser issued straight from the proxy
 				// document carries the proxy's
-				if (referer.includes("/~/sj/") || referer.includes(":4500")) {
+				if (referer.includes("/~/cg/") || referer.includes(":4500")) {
 					ctx.fail(
 						"the subresource was fetched outside the proxy (Referer=" +
 							referer +
@@ -88,10 +88,10 @@ export default [
 				res.writeHead(200, { "Content-Type": "application/javascript" });
 				res.end("");
 
-				// a request scramjet issued carries the *site's* URL as its
+				// a request cloudglide issued carries the *site's* URL as its
 				// Referer; one the browser issued straight from the proxy
 				// document carries the proxy's
-				if (referer.includes("/~/sj/") || referer.includes(":4500")) {
+				if (referer.includes("/~/cg/") || referer.includes(":4500")) {
 					ctx.fail(
 						"the subresource was fetched outside the proxy (Referer=" +
 							referer +

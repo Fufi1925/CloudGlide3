@@ -84,7 +84,7 @@ const noGlobalsPlugin = {
 				],
 				messages: {
 					unexpectedGlobal:
-						"Do not use runtime global '{{name}}'. Access it through scramjet wrappers instead.",
+						"Do not use runtime global '{{name}}'. Access it through cloudglide wrappers instead.",
 				},
 			},
 			create(context) {

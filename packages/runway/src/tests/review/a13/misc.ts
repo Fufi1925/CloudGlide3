@@ -2,7 +2,7 @@ import { htmlTest, serverTest } from "../../../testcommon.ts";
 
 // Assorted mirror-layer probes: meta refresh through reflected setters,
 // native (editing) writes behind the layer's back, page-authored
-// scramjet-attr-* names, case/namespace quirks of the *NS members.
+// cloudglide-attr-* names, case/namespace quirks of the *NS members.
 
 const PNG =
 	"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
@@ -128,11 +128,11 @@ runTest(async () => {
 	htmlTest({
 		name: "rv13-misc-authored-internal",
 		html: `<!doctype html><body>
-<div id=pa1 title="real" scramjet-attr-title="fake"></div>
-<img id=pa2 src="/r.png" scramjet-attr-src="/fake.png">
-<a id=pa3 scramjet-attr-href="/fake">x</a>
-<div id=pa4 scramjet-attr-nonce="n1"></div>
-<meta id=pa5 name=x content="real" scramjet-attr-content="fake">
+<div id=pa1 title="real" cloudglide-attr-title="fake"></div>
+<img id=pa2 src="/r.png" cloudglide-attr-src="/fake.png">
+<a id=pa3 cloudglide-attr-href="/fake">x</a>
+<div id=pa4 cloudglide-attr-nonce="n1"></div>
+<meta id=pa5 name=x content="real" cloudglide-attr-content="fake">
 <script>${T}
 runTest(async () => {
 	for (const id of ["pa1", "pa2", "pa3", "pa4", "pa5"]) {
@@ -140,16 +140,16 @@ runTest(async () => {
 		assertConsistent(id, [T(() => el.getAttributeNames().join(",")), T(() => el.getAttribute("title")), T(() => el.getAttribute("src")), T(() => el.getAttribute("href")), T(() => el.getAttribute("nonce")), T(() => el.getAttribute("content")), T(() => el.outerHTML)].join(" | "));
 	}
 	const d = document.createElement("div");
-	d.innerHTML = '<div title="real" scramjet-attr-title="fake"></div><a scramjet-attr-href="/fake">x</a>';
+	d.innerHTML = '<div title="real" cloudglide-attr-title="fake"></div><a cloudglide-attr-href="/fake">x</a>';
 	assertConsistent("inner", [T(() => d.firstChild.getAttribute("title")), T(() => d.lastChild.getAttribute("href")), T(() => d.lastChild.href), T(() => d.innerHTML)].join(" | "));
 	const e = document.createElement("div");
-	e.setAttribute("scramjet-attr-title", "x");
-	assertConsistent("set-internal", [T(() => e.getAttribute("scramjet-attr-title")), T(() => e.getAttributeNames().join()), T(() => e.hasAttributes()), T(() => e.outerHTML)].join(" | "));
-	e.setAttribute("scramjet-attribute", "y");
-	e.setAttribute("SCRAMJET-ATTRX", "z");
-	assertConsistent("set-prefix-lookalike", [T(() => e.getAttribute("scramjet-attribute")), T(() => e.getAttribute("scramjet-attrx")), T(() => e.getAttributeNames().join()), T(() => e.outerHTML)].join(" | "));
+	e.setAttribute("cloudglide-attr-title", "x");
+	assertConsistent("set-internal", [T(() => e.getAttribute("cloudglide-attr-title")), T(() => e.getAttributeNames().join()), T(() => e.hasAttributes()), T(() => e.outerHTML)].join(" | "));
+	e.setAttribute("cloudglide-attribute", "y");
+	e.setAttribute("CLOUDGLIDE-ATTRX", "z");
+	assertConsistent("set-prefix-lookalike", [T(() => e.getAttribute("cloudglide-attribute")), T(() => e.getAttribute("cloudglide-attrx")), T(() => e.getAttributeNames().join()), T(() => e.outerHTML)].join(" | "));
 	const f = document.createElement("div");
-	f.dataset.scramjetAttrFoo = "1";
+	f.dataset.cloudglideAttrFoo = "1";
 	assertConsistent("dataset", [T(() => f.getAttributeNames().join()), T(() => f.outerHTML)].join(" | "));
 }, true);
 </script></body>`,

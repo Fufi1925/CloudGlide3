@@ -1,15 +1,15 @@
 <!doctype html>
 <html>
 	<head>
-		<title>Scramjet Test Harness</title>
-		<script src="/scramjet/scramjet.js"></script>
+		<title>CloudGlide Test Harness</title>
+		<script src="/cloudglide/cloudglide.js"></script>
 		<script src="/controller/controller.api.js"></script>
 		<script src="/libcurl/index.js"></script>
 		<script src="/runway-cleartext-https-transport.js"></script>
 		<script src="/runway-fetch-transport.js"></script>
 	</head>
 	<body>
-		<h1>Scramjet Test Harness</h1>
+		<h1>CloudGlide Test Harness</h1>
 		<div id="status">Initializing...</div>
 		<button id="reload-btn" style="display: none; margin: 8px 0">
 			🔄 Reload Test
@@ -23,11 +23,11 @@
 			const statusEl = document.getElementById("status");
 			const testframe = document.getElementById("testframe");
 			const reloadBtn = document.getElementById("reload-btn");
-			const { Controller } = $scramjetController;
+			const { Controller } = $cloudglideController;
 			const LibcurlClient = window.LibcurlTransport.LibcurlClient;
 
 			let controller;
-			let scramjetFrame;
+			let cloudglideFrame;
 
 			async function init() {
 				statusEl.textContent = "Registering service worker...";
@@ -88,15 +88,15 @@
 				if (new URLSearchParams(location.search).has("cache")) {
 					await new Promise((resolve, reject) => {
 						const s = document.createElement("script");
-						s.src = "/utils/scramjet-utils.js";
+						s.src = "/utils/cloudglide-utils.js";
 						s.onload = resolve;
 						s.onerror = reject;
 						document.head.appendChild(s);
 					});
-					plugins = [new $scramjetUtils.HttpCachePlugin()];
+					plugins = [new $cloudglideUtils.HttpCachePlugin()];
 				}
-				scramjetFrame = controller.createFrame(testframe, { plugins });
-				window.__runwayScramjetFrame = scramjetFrame;
+				cloudglideFrame = controller.createFrame(testframe, { plugins });
+				window.__runwayCloudGlideFrame = cloudglideFrame;
 
 				statusEl.textContent = "Ready - waiting for test...";
 
@@ -107,11 +107,11 @@
 					reloadBtn.style.display = "inline-block";
 					// injectTestFunctions();
 					console.log("navigating to", url);
-					scramjetFrame.go(url);
+					cloudglideFrame.go(url);
 				};
 
 				window.__runwayGetProxiedUrl = (url) => {
-					return $scramjet.rewriteUrl(url, scramjetFrame.context, {
+					return $cloudglide.rewriteUrl(url, cloudglideFrame.context, {
 						origin: new URL(location.href),
 						base: new URL(location.href),
 					});

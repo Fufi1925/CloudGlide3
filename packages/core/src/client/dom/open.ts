@@ -1,8 +1,8 @@
-import { GlobalScope, ScramjetClient } from "@client/index";
+import { GlobalScope, CloudGlideClient } from "@client/index";
 import { openWindowSteps } from "@client/helpers";
 import { Arguments, Returns, Type } from "@client/webidl";
 
-export default function (client: ScramjetClient, _self: Self) {
+export default function (client: CloudGlideClient, _self: Self) {
 	client.Intercept(class extends GlobalScope {
 		// https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-open
 		// the steps themselves are shared with the three-argument
@@ -60,7 +60,7 @@ export default function (client: ScramjetClient, _self: Self) {
 			if (!embedder) return null;
 
 			// step 5, made against the sites' origins rather than the proxy's.
-			// Every document scramjet serves is genuinely same-origin, so the
+			// Every document cloudglide serves is genuinely same-origin, so the
 			// check the native makes here always passes, and a cross-origin
 			// embed was handed a live element in its embedder's document -
 			// enough to detect being framed where a browser reports nothing, and

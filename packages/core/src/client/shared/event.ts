@@ -1,6 +1,6 @@
 import { iswindow } from "@client/entry";
 import { Arguments, Returns } from "@client/webidl";
-import { ScramjetClient, type Trap } from "@client/index";
+import { CloudGlideClient, type Trap } from "@client/index";
 import {
 	readAddEventListenerOptions,
 	readEventListenerOptions,
@@ -22,7 +22,7 @@ import {
 	Array_includes,
 } from "@/shared/snapshot";
 
-export default function (client: ScramjetClient, self: Self) {
+export default function (client: CloudGlideClient, self: Self) {
 	const handlers = {
 		message: {
 			init(this: MessageEvent) {
@@ -40,9 +40,9 @@ export default function (client: ScramjetClient, self: Self) {
 					if (
 						typeof data === "object" &&
 						data !== null &&
-						Object_hasOwn(data, "$scramjet$messagetype")
+						Object_hasOwn(data, "$cloudglide$messagetype")
 					) {
-						const cl = client.box.clientIds.get(data.$scramjet$clientid);
+						const cl = client.box.clientIds.get(data.$cloudglide$clientid);
 						// a sender whose client has since gone - its document
 						// navigated away - leaves nothing better than the native
 						if (cl) return cl.global;
@@ -54,7 +54,7 @@ export default function (client: ScramjetClient, self: Self) {
 				 * The *sender's* origin, fixed when the message was posted.
 				 *
 				 * `postmessage.ts` stamps every message it sends with a
-				 * `$scramjet$messagetype` saying which shape it is, so that is
+				 * `$cloudglide$messagetype` saying which shape it is, so that is
 				 * what gets read here rather than guessing from whether an
 				 * origin happens to be present.
 				 */
@@ -64,15 +64,15 @@ export default function (client: ScramjetClient, self: Self) {
 					if (
 						typeof data === "object" &&
 						data !== null &&
-						Object_hasOwn(data, "$scramjet$messagetype")
+						Object_hasOwn(data, "$cloudglide$messagetype")
 					) {
 						// ports, workers and a worker's own `postMessage` carry no
 						// origin, and neither does the event a browser fires for
 						// them - it is the empty string
-						if (data.$scramjet$messagetype === "worker") return "";
+						if (data.$cloudglide$messagetype === "worker") return "";
 
-						if (Object_hasOwn(data, "$scramjet$origin"))
-							return data.$scramjet$origin;
+						if (Object_hasOwn(data, "$cloudglide$origin"))
+							return data.$cloudglide$origin;
 					}
 
 					// not one of ours: a control message from the service worker or
@@ -86,9 +86,9 @@ export default function (client: ScramjetClient, self: Self) {
 					if (
 						typeof data === "object" &&
 						data !== null &&
-						Object_hasOwn(data, "$scramjet$data")
+						Object_hasOwn(data, "$cloudglide$data")
 					)
-						return data.$scramjet$data;
+						return data.$cloudglide$data;
 
 					return data;
 				},
@@ -106,7 +106,7 @@ export default function (client: ScramjetClient, self: Self) {
 		},
 		storage: {
 			init(this: StorageEvent) {
-				// `clear()` fires one event with a null key. scramjet's own clear
+				// `clear()` fires one event with a null key. cloudglide's own clear
 				// removes keys one at a time, so a null key is another origin's
 				// doing and cannot be attributed to this site
 				if (this.key === null) return false;
@@ -133,7 +133,7 @@ export default function (client: ScramjetClient, self: Self) {
 	/**
 	 * https://dom.spec.whatwg.org/#dom-event-istrusted
 	 *
-	 * The props for an event scramjet dispatched on the platform's behalf - a
+	 * The props for an event cloudglide dispatched on the platform's behalf - a
 	 * fake WebSocket is an EventTarget, so its `open`, `message`, `close` and
 	 * `error` all go out through `dispatchEvent` and read back as page-made,
 	 * which is the one bit an `if (!event.isTrusted) return` guard turns on.
@@ -222,10 +222,10 @@ export default function (client: ScramjetClient, self: Self) {
 		}
 
 		if (event && client.box.trustedEvents.has(event)) {
-			// one scramjet dispatched standing in for the platform. It is
+			// one cloudglide dispatched standing in for the platform. It is
 			// deliberately *not* run through `handlers`: a fake WebSocket's
 			// `message` is not a postMessage envelope, and unwrapping it as one
-			// would hand the page `$scramjet$data`
+			// would hand the page `$cloudglide$data`
 			return wrapEvent(event, trustedProps);
 		}
 
@@ -473,7 +473,7 @@ export default function (client: ScramjetClient, self: Self) {
 	 *
 	 * Checked per call against `box.standIns`, so an event that has no stand-in
 	 * - nearly all of them - is untouched but for the lookup. The view itself
-	 * stays on the stand-in and nowhere else: scramjet's own listeners, and the
+	 * stays on the stand-in and nowhere else: cloudglide's own listeners, and the
 	 * embedder's, read the real events natively and must keep seeing the real
 	 * values.
 	 *
@@ -488,19 +488,19 @@ export default function (client: ScramjetClient, self: Self) {
 		"MessageEvent",
 		"StorageEvent",
 		"HashChangeEvent",
-		// and the ones scramjet dispatches through `client.dispatchEvent`
+		// and the ones cloudglide dispatches through `client.dispatchEvent`
 		"CloseEvent",
 	];
 
 	// every one of these only looks the receiver up, in maps keyed by
-	// scramjet's own stand-ins, and swaps it for the real event - nothing is
+	// cloudglide's own stand-ins, and swaps it for the real event - nothing is
 	// read off it or called on it
 	const getter = (key: string | symbol): Trap<any>["get"] =>
 		function (ctx) {
-			// eslint-disable-next-line scramjet-core/no-poisoned-ctx-value
+			// eslint-disable-next-line cloudglide-core/no-poisoned-ctx-value
 			const real = client.box.standIns.get(ctx.this);
 			if (real) {
-				// eslint-disable-next-line scramjet-core/no-poisoned-ctx-value
+				// eslint-disable-next-line cloudglide-core/no-poisoned-ctx-value
 				const view = client.box.standInViews.get(ctx.this);
 				if (view && Object_hasOwn(view, key)) {
 					return Reflect_apply(view[key], real, []);
@@ -512,7 +512,7 @@ export default function (client: ScramjetClient, self: Self) {
 			return ctx.get();
 		};
 	const setter: Trap<any>["set"] = (ctx, value) => {
-		// eslint-disable-next-line scramjet-core/no-poisoned-ctx-value
+		// eslint-disable-next-line cloudglide-core/no-poisoned-ctx-value
 		const real = client.box.standIns.get(ctx.this);
 		if (real) ctx.this = real;
 
@@ -545,7 +545,7 @@ export default function (client: ScramjetClient, self: Self) {
 			key as string,
 			{
 				apply(ctx) {
-					// eslint-disable-next-line scramjet-core/no-poisoned-ctx-value
+					// eslint-disable-next-line cloudglide-core/no-poisoned-ctx-value
 					const real = client.box.standIns.get(ctx.this as Event);
 					if (real) ctx.this = real;
 				},
@@ -582,7 +582,7 @@ export default function (client: ScramjetClient, self: Self) {
 		"dispatchEvent",
 		{
 			apply(ctx) {
-				// eslint-disable-next-line scramjet-core/no-poisoned-ctx-value
+				// eslint-disable-next-line cloudglide-core/no-poisoned-ctx-value
 				const real = client.box.standIns.get(ctx.args[0] as Event);
 				if (!real) return;
 
@@ -606,7 +606,7 @@ export default function (client: ScramjetClient, self: Self) {
 	 *
 	 * `window.event` is the event currently being dispatched, and for a type we
 	 * wrap the page has to be handed the same stand-in its listeners were given
-	 * - otherwise it reads `$scramjet$data` off the raw event and the proxy's
+	 * - otherwise it reads `$cloudglide$data` off the raw event and the proxy's
 	 * origin off `origin`.
 	 *
 	 * Answered from the native rather than remembered: the browser already
@@ -635,7 +635,7 @@ export default function (client: ScramjetClient, self: Self) {
 
 	// every object carrying an `on<type>` for a type we rewrite.
 	//
-	// less the interfaces scramjet fakes outright. A fake WebSocket is an
+	// less the interfaces cloudglide fakes outright. A fake WebSocket is an
 	// EventTarget wearing `WebSocket.prototype`, so its `onmessage` is not a
 	// native slot to wrap - `requests/WebSocket.ts` owns the member, and its
 	// events already reach us as synthetic ones through `client.dispatchEvent`.

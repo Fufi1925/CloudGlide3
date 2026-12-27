@@ -2,7 +2,7 @@ import {
 	rewriteCss,
 	rewriteUrl,
 	unrewriteCss,
-} from "@mercuryworkshop/scramjet/bundled";
+} from "@cloudglide3/cloudglide/bundled";
 import { directTest, type Test } from "../testcommon.ts";
 
 function createRewriteContext() {

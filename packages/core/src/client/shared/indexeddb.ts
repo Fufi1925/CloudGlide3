@@ -1,4 +1,4 @@
-import { ScramjetClient } from "@client/index";
+import { CloudGlideClient } from "@client/index";
 import { Arguments, Returns, Type } from "@client/webidl";
 import {
 	String_indexOf,
@@ -7,10 +7,10 @@ import {
 	drain,
 } from "@/shared/snapshot";
 
-export const enabled = (_client: ScramjetClient, self: Self) =>
+export const enabled = (_client: CloudGlideClient, self: Self) =>
 	"indexedDB" in self && "IDBFactory" in self && "IDBDatabase" in self;
 
-export default function (client: ScramjetClient) {
+export default function (client: CloudGlideClient) {
 	// `scopeOrigin`, not `url.origin`: an about:blank frame's databases are its
 	// creator's, and its own URL has no origin to key on
 	const scoped = (name: string) => `${client.scopeOrigin}@${name}`;
@@ -38,8 +38,8 @@ export default function (client: ScramjetClient) {
 		 * so delegating this handed a site the scoped name of every database
 		 * every *other* site had ever opened. The origin is the first half of
 		 * that string, so it was both a list of the sites the user had visited
-		 * and a list of what each one stores, plus scramjet's own
-		 * `__scramjet_controller`.
+		 * and a list of what each one stores, plus cloudglide's own
+		 * `__cloudglide_controller`.
 		 *
 		 * Scoping `open` bought nothing here, the same way scoping a cache name
 		 * bought nothing in `CacheStorage.match`: this member never looks at

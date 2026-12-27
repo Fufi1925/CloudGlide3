@@ -13,7 +13,7 @@
  * Only the real attribute changes: the page goes on seeing its own value.
  */
 
-import { ScramjetClient } from "@client/index";
+import { CloudGlideClient } from "@client/index";
 import { Array_indexOf, String_toLowerCase } from "@/shared/snapshot";
 
 const KEYWORDS = ["_top", "_parent", "_unfencedtop"];
@@ -21,7 +21,7 @@ const KEYWORDS = ["_top", "_parent", "_unfencedtop"];
 const isKeyword = (value: string | null) =>
 	value !== null && Array_indexOf(KEYWORDS, String_toLowerCase(value)) !== -1;
 
-export default function (client: ScramjetClient, self: Self) {
+export default function (client: CloudGlideClient, self: Self) {
 	// in the top-level both keywords are the document itself. The service
 	// worker already wrote `_self`; what a script wrote has the frame's real
 	// name, which the page can since have changed, and a keyword can reach the
@@ -122,7 +122,7 @@ export default function (client: ScramjetClient, self: Self) {
 	// which `form.submit()` does not fire
 	client.Proxy("HTMLFormElement.prototype.submit", {
 		apply(ctx) {
-			// eslint-disable-next-line scramjet-core/no-poisoned-ctx-value
+			// eslint-disable-next-line cloudglide-core/no-poisoned-ctx-value
 			const form = ctx.this as Element;
 			if (!settle(form, "target")) settleBase(form);
 		},

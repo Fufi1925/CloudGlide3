@@ -46,8 +46,8 @@ const exports_default = [
 							sw: typeof (navigator as any).serviceWorker,
 							secure: isSecureContext,
 							origin: self.origin,
-							ctl: typeof (window as any).$scramjetController,
-							sj: typeof (window as any).$scramjet,
+							ctl: typeof (window as any).$cloudglideController,
+							sj: typeof (window as any).$cloudglide,
 							feSandbox:
 								fe && fe !== "throws"
 									? (fe as Element).getAttribute("sandbox")
@@ -89,7 +89,7 @@ const timing = playwrightTest({
 			if (
 				firstResp < 0 &&
 				r.request().resourceType() === "document" &&
-				r.url().includes("/~/sj/")
+				r.url().includes("/~/cg/")
 			)
 				firstResp = Date.now() - t0;
 		});

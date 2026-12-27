@@ -505,7 +505,7 @@ export default [
 	// it once open - and only then.
 	//
 	// Expected to fail under the harness: the libcurl transport calls
-	// `onopen("", "")`, so the negotiated protocol never reaches scramjet
+	// `onopen("", "")`, so the negotiated protocol never reaches cloudglide
 	serverTest({
 		name: "wsfidelity-protocol-negotiated",
 		autoPass: false,

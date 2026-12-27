@@ -3,10 +3,10 @@ import { definePackage } from "../cv/api.ts";
 import { runRspack } from "../cv/rspack.ts";
 
 export default definePackage(import.meta.dirname, {
-	name: "create-proxy-app",
+	name: "create-cloudglide-app",
 	tasks: {
 		build: {
-			desc: "bundle the create-proxy-app cli",
+			desc: "bundle the create-cloudglide-app cli",
 			inputs: [
 				"src/**",
 				"package.json",
@@ -17,7 +17,7 @@ export default definePackage(import.meta.dirname, {
 			run: (ctx) =>
 				runRspack(
 					join(ctx.dir, "../../rspack.config.ts"),
-					["create-proxy-app"],
+					["create-cloudglide-app"],
 					{
 						mode: "production",
 						log: ctx.log,

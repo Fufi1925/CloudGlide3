@@ -1,4 +1,4 @@
-import { ScramjetClient } from "@client/index";
+import { CloudGlideClient } from "@client/index";
 import { Tap } from "@/Tap";
 import { Arguments, Returns } from "@client/webidl";
 import { _Map, _URL } from "@/shared/snapshot";
@@ -8,7 +8,7 @@ import {
 	splitFragment,
 } from "@rewriters/url";
 
-export default function (client: ScramjetClient, _self: Self) {
+export default function (client: CloudGlideClient, _self: Self) {
 	const stateUrlRejected = (
 		method: string,
 		url: string,

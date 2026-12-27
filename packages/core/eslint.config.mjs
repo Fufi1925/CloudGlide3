@@ -10,7 +10,7 @@ import poisonedCtxPlugin from "./tools/eslint/poisoned-ctx-plugin.mjs";
 import brandCheckPlugin from "./tools/eslint/brand-check-plugin.mjs";
 import noUnsafeIterationPlugin from "./tools/eslint/no-unsafe-iteration-plugin.mjs";
 
-const scramjetCorePlugin = {
+const cloudglideCorePlugin = {
 	rules: {
 		...noGlobalsPlugin.rules,
 		...noInstanceofPlugin.rules,
@@ -81,23 +81,23 @@ export default [
 	{
 		files: ["src/**/*.ts"],
 		plugins: {
-			"scramjet-core": scramjetCorePlugin,
+			"cloudglide-core": cloudglideCorePlugin,
 		},
 		rules: {
-			"scramjet-core/intercept-brand-check": "error",
-			"scramjet-core/no-globals": [
+			"cloudglide-core/intercept-brand-check": "error",
+			"cloudglide-core/no-globals": [
 				"error",
 				{
 					allow: ["BUILDDATE", "COMMITHASH", "dbg", "setTimeout", "VERSION"],
 				},
 			],
-			"scramjet-core/no-instanceof": "error",
+			"cloudglide-core/no-instanceof": "error",
 		},
 	},
 	{
 		files: ["src/shared/snapshot.ts"],
 		rules: {
-			"scramjet-core/no-globals": ["off"],
+			"cloudglide-core/no-globals": ["off"],
 		},
 	},
 	{
@@ -106,15 +106,15 @@ export default [
 		// service worker, where there is no page script to replace anything
 		files: ["src/client/**/*.ts"],
 		rules: {
-			"scramjet-core/no-poisoned-ctx-value": "warn",
-			"scramjet-core/no-unsafe-iteration": "error",
+			"cloudglide-core/no-poisoned-ctx-value": "warn",
+			"cloudglide-core/no-unsafe-iteration": "error",
 		},
 	},
 	{
 		// shared, but dispatched in the page on every navigation and pushState
 		files: ["src/Tap.ts"],
 		rules: {
-			"scramjet-core/no-unsafe-iteration": "error",
+			"cloudglide-core/no-unsafe-iteration": "error",
 		},
 	},
 ];

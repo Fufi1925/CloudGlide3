@@ -7,9 +7,9 @@ import {
 } from "@/shared/snapshot";
 import { unrewriteUrl, URLMeta } from "@rewriters/url";
 import {
-	ScramjetFetchHandler,
-	ScramjetFetchParsed,
-	ScramjetFetchRequest,
+	CloudGlideFetchHandler,
+	CloudGlideFetchParsed,
+	CloudGlideFetchRequest,
 } from ".";
 
 export const QP = {
@@ -65,7 +65,7 @@ export function parseQueryParams(searchParams: URLSearchParams): {
 /**
  * Whether a request with none of the proxy's parameters is a module script.
  *
- * Every URL scramjet rewrites carries its parameters - `$io` at the least,
+ * Every URL cloudglide rewrites carries its parameters - `$io` at the least,
  * since the page's origin is never the proxy's. One that arrives with none was
  * built by the browser: an import map's prefix mapping extends a prefix that
  * cannot carry a query (see `rewriters/importmap`), so the `$module` a
@@ -73,7 +73,7 @@ export function parseQueryParams(searchParams: URLSearchParams): {
  * mode, and a classic script element only is when it asks to be.
  */
 function isUnmarkedModule(
-	request: ScramjetFetchRequest,
+	request: CloudGlideFetchRequest,
 	params: QueryParams
 ): boolean {
 	// a query the specifier carried past the prefix is the module's own, and
@@ -106,10 +106,10 @@ const ENVIRONMENT_DESTINATIONS = new _Set<RequestDestination>([
  * carry no query at all.
  */
 function subresourceInitiator(
-	request: ScramjetFetchRequest,
+	request: CloudGlideFetchRequest,
 	params: QueryParams,
 	destination: RequestDestination,
-	handler: ScramjetFetchHandler
+	handler: CloudGlideFetchHandler
 ): string | undefined {
 	if (ENVIRONMENT_DESTINATIONS.has(destination)) return undefined;
 	if (params.initiatorOrigin) return params.initiatorOrigin;
@@ -130,9 +130,9 @@ function subresourceInitiator(
 }
 
 export function parseRequest(
-	request: ScramjetFetchRequest,
-	handler: ScramjetFetchHandler
-): ScramjetFetchParsed {
+	request: CloudGlideFetchRequest,
+	handler: CloudGlideFetchHandler
+): CloudGlideFetchParsed {
 	const strippedUrl = new _URL(request.rawUrl.href);
 	const { params, extras } = parseQueryParams(request.rawUrl.searchParams);
 	strippedUrl.search = "";
@@ -203,7 +203,7 @@ export function parseRequest(
 		),
 	};
 
-	const parsed: ScramjetFetchParsed = {
+	const parsed: CloudGlideFetchParsed = {
 		meta,
 		url,
 		isModule: params.isModule === "module" || isUnmarkedModule(request, params),

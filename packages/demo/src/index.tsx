@@ -2,9 +2,11 @@ import LoadInterstitial from "./components/LoadInterstitial";
 import App from "./App";
 import LibcurlClient from "@mercuryworkshop/libcurl-transport";
 import EpoxyClient from "@mercuryworkshop/epoxy-transport";
-import { defaultConfigDev } from "@mercuryworkshop/scramjet";
-import { Controller } from "@mercuryworkshop/scramjet-controller";
-import { HttpCachePlugin } from "@mercuryworkshop/scramjet-utils";
+import type { ProxyTransport } from "@mercuryworkshop/proxy-transports";
+import { CloudGlideFetchTransport } from "./fetch-transport";
+import { defaultConfigDev } from "@cloudglide3/cloudglide";
+import { Controller } from "@cloudglide3/cloudglide-controller";
+import { HttpCachePlugin } from "@cloudglide3/cloudglide-utils";
 import { demoSettingsStore } from "./store";
 
 let app = document.getElementById("app")!;
@@ -12,9 +14,11 @@ let app = document.getElementById("app")!;
 let controller: InstanceType<typeof Controller>;
 const cachePlugin = new HttpCachePlugin();
 
-export function getTransport(): LibcurlClient | EpoxyClient {
+export function getTransport(): ProxyTransport {
 	const wispUrl = demoSettingsStore.wispUrl;
 	switch (demoSettingsStore.transport) {
+		case "fetch":
+			return new CloudGlideFetchTransport();
 		case "epoxy":
 			return new EpoxyClient({ wisp: wispUrl });
 		case "libcurl":
@@ -96,7 +100,7 @@ async function init() {
 		controller = new Controller({
 			serviceworker: readySw,
 			transport: getTransport(),
-			scramjetConfig: defaultConfigDev,
+			cloudglideConfig: defaultConfigDev,
 		});
 		await controller.wait();
 		console.log(controller);

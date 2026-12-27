@@ -10,11 +10,11 @@ const cat = (fn: string, url: string) => {
 			url.includes("0027ae5a")
 			? "rewriter wasm"
 			: "transport wasm";
-	if (url.includes("/scramjet/scramjet.js")) return "scramjet client";
+	if (url.includes("/cloudglide/cloudglide.js")) return "cloudglide client";
 	if (url.includes("/controller/")) return "controller";
 	if (url.includes("/libcurl/") || url.includes("runway-"))
 		return "transport js";
-	if (url.startsWith("data:")) return "scramjet client";
+	if (url.startsWith("data:")) return "cloudglide client";
 	if (!url) return "native (dom, parse, compile)";
 	return "site js";
 };

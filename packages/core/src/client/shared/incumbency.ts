@@ -1,4 +1,4 @@
-import { ScramjetClient } from "@client/index";
+import { CloudGlideClient } from "@client/index";
 import {
 	Array_push,
 	Object_defineProperty,
@@ -34,8 +34,8 @@ export type ScriptRealm = {
 	 * own global: a script resolving that identifier necessarily reaches its
 	 * own realm's copy, so the client this closure captured is the script's.
 	 */
-	client: ScramjetClient;
-	/** the scramtag the rewriter stamped into this script's functions */
+	client: CloudGlideClient;
+	/** the cloudtag the rewriter stamped into this script's functions */
 	tag: string;
 };
 
@@ -43,7 +43,7 @@ export type ScriptRealm = {
  * Only the modes that install anything. `none` records nothing and gets no
  * globals - a global nothing calls is a surface for nothing.
  */
-export const enabled = (client: ScramjetClient) => {
+export const enabled = (client: CloudGlideClient) => {
 	const mode = incumbencyMode(client.context);
 
 	return mode === "pst" || mode === "stamp" || mode === "lazystamp";
@@ -57,7 +57,7 @@ export const enabled = (client: ScramjetClient) => {
  * the host invoked directly, where the answer is the backup incumbent settings
  * object and nothing has recorded one.
  */
-export function incumbentClient(client: ScramjetClient): ScramjetClient | null {
+export function incumbentClient(client: CloudGlideClient): CloudGlideClient | null {
 	const realm = client.box.incumbent;
 
 	return (realm && client.box.globals.get(realm)) ?? null;
@@ -68,14 +68,14 @@ export function incumbentClient(client: ScramjetClient): ScramjetClient | null {
  * itself, the slot's body and dispatch, `invoke`, the proxy's `apply` - and
  * the trampoline, with `debugTrampolines` on.
  */
-export const interceptDepth = (client: ScramjetClient) =>
+export const interceptDepth = (client: CloudGlideClient) =>
 	client.flagEnabled("debugTrampolines") ? 9 : 8;
 
 /**
  * The same for a `client.Proxy` handler: the handler, the slot's dispatch and
  * layer, and the proxy's `apply` - plus its debug trampoline when enabled.
  */
-const proxyDepth = (client: ScramjetClient) =>
+const proxyDepth = (client: CloudGlideClient) =>
 	client.flagEnabled("debugTrampolines") ? 6 : 5;
 
 /**
@@ -92,9 +92,9 @@ const proxyDepth = (client: ScramjetClient) =>
  * Null in `none`, which records nothing, and when there is no answer at all.
  */
 export function incumbentFor(
-	client: ScramjetClient,
+	client: CloudGlideClient,
 	depth: number
-): ScramjetClient | null {
+): CloudGlideClient | null {
 	const mode = incumbencyMode(client.context);
 
 	if (mode === "pst") {
@@ -135,7 +135,7 @@ export function incumbentFor(
  * bound sink called directly by a script of *another* realm names the realm
  * that bound it rather than the caller.
  */
-function installBind(client: ScramjetClient) {
+function installBind(client: CloudGlideClient) {
 	const box = client.box;
 
 	client.Proxy("Function.prototype.bind", {
@@ -174,8 +174,8 @@ function installBind(client: ScramjetClient) {
  * callee makes records its own over it.
  */
 function callWithBackupIncumbent(
-	client: ScramjetClient,
-	incumbent: ScramjetClient,
+	client: CloudGlideClient,
+	incumbent: CloudGlideClient,
 	fn: (...args: any[]) => any,
 	that: any,
 	args: any[]
@@ -197,7 +197,7 @@ function callWithBackupIncumbent(
 	}
 }
 
-export default function (client: ScramjetClient, self: Self) {
+export default function (client: CloudGlideClient, self: Self) {
 	const mode = incumbencyMode(client.context);
 
 	installBind(client);
@@ -259,7 +259,7 @@ export default function (client: ScramjetClient, self: Self) {
 const scriptName = (site: CallSite): string =>
 	`${siteCall(site, CallSite_getScriptNameOrSourceURL) ?? ""}`;
 
-function hashPending(client: ScramjetClient, name: string) {
+function hashPending(client: CloudGlideClient, name: string) {
 	const box = client.box;
 	const pending = box.scriptpending[name];
 	if (!pending) return;
@@ -275,7 +275,7 @@ function hashPending(client: ScramjetClient, name: string) {
  * the client it ran in by its hash.
  */
 export function realmForFrame(
-	client: ScramjetClient,
+	client: CloudGlideClient,
 	frame: CallSite
 ): ScriptRealm | null {
 	try {
@@ -310,7 +310,7 @@ export function realmForFrame(
  * than narrowing anything here - by the time a call reaches this function it
  * has already been decided to be worth recording.
  */
-function installCallFn(client: ScramjetClient, self: Self) {
+function installCallFn(client: CloudGlideClient, self: Self) {
 	const box = client.box;
 
 	Object_defineProperty(self, client.config.globals.callfn, {

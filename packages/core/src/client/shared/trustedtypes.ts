@@ -1,4 +1,4 @@
-import type { ScramjetClient } from "@client/index";
+import type { CloudGlideClient } from "@client/index";
 import {
 	Object_create,
 	Object_defineProperty,
@@ -6,7 +6,7 @@ import {
 	drain,
 } from "@/shared/snapshot";
 
-export default function (client: ScramjetClient) {
+export default function (client: CloudGlideClient) {
 	client.Proxy("TrustedTypePolicyFactory.prototype.createPolicy", {
 		apply(ctx) {
 			const options = ctx.args[1];

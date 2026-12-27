@@ -1,4 +1,4 @@
-import type { ScramjetClient } from "@client/index";
+import type { CloudGlideClient } from "@client/index";
 import {
 	_Map as Map,
 	_WeakSet as WeakSet,
@@ -26,7 +26,7 @@ function parse(value: string): Policy {
 }
 
 /** The enforced policy container; it survives removal of a delivering meta. */
-export function initializeCsp(client: ScramjetClient): CspState {
+export function initializeCsp(client: CloudGlideClient): CspState {
 	const existing = client.box.cspStates.get(client);
 	if (existing) return existing;
 	const state: CspState = {
@@ -90,7 +90,7 @@ export function initializeCsp(client: ScramjetClient): CspState {
 			if (equiv === null || equiv.toLowerCase() !== "content-security-policy")
 				continue;
 			const value =
-				element.getAttribute("scramjet-attr-content") ??
+				element.getAttribute("cloudglide-attr-content") ??
 				element.getAttribute("content");
 			if (!value) continue;
 			seen.add(children[i]);
@@ -105,13 +105,13 @@ export function initializeCsp(client: ScramjetClient): CspState {
 	return state;
 }
 
-export function policiesFor(client: ScramjetClient): Policy[] {
+export function policiesFor(client: CloudGlideClient): Policy[] {
 	const state = initializeCsp(client);
 	state.flush();
 	return state.policies;
 }
 
-export function assertEvalAllowed(client: ScramjetClient): void {
+export function assertEvalAllowed(client: CloudGlideClient): void {
 	// script-src-elem/attr do not control string compilation. Every enforced
 	// policy must allow it, with default-src as the fallback for script-src.
 	// https://w3c.github.io/webappsec-csp/#can-compile-strings

@@ -15,12 +15,12 @@ export function site(
 	name: string,
 	files: Files,
 	opts: {
-		scramjetOnly?: boolean;
+		cloudglideOnly?: boolean;
 	} = {}
 ) {
 	return serverTest({
 		name,
-		scramjetOnly: opts.scramjetOnly ?? false,
+		cloudglideOnly: opts.cloudglideOnly ?? false,
 		start: async (server) => {
 			server.on("request", (req, res) => {
 				const url = req.url || "/";

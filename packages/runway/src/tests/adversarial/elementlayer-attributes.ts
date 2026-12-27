@@ -3,15 +3,15 @@ import { basicTest } from "../../testcommon.ts";
 // The attribute API over the attribute layer (#112): `client/attributes.ts`,
 // `client/dom/element.ts` and `client/dom/attr.ts`.
 //
-// Scramjet rewrites URL attributes, strips `nonce` / `sandbox` / `csp` /
+// CloudGlide rewrites URL attributes, strips `nonce` / `sandbox` / `csp` /
 // `credentialless`, blanks `integrity`, CSS-rewrites `style`, JS-rewrites
 // `on*` handlers and HTML-rewrites `srcdoc` - keeping the page's own value in
-// a `scramjet-attr-<name>` mirror. None of that may be observable, so almost
+// a `cloudglide-attr-<name>` mirror. None of that may be observable, so almost
 // every test here is *differential*: it snapshots everything the page can see
 // and the runner fails it when the bare browser and the proxied page disagree.
 //
-// The exception is the internal prefix. Natively `scramjet-attr-src` is an
-// attribute like any other; under scramjet it is deliberately unreachable.
+// The exception is the internal prefix. Natively `cloudglide-attr-src` is an
+// attribute like any other; under cloudglide it is deliberately unreachable.
 // Differential tests over those names would only ever measure that choice, so
 // the prefix tests below assert invariants that hold both ways instead: a page
 // writing, reading or removing an internal name cannot change or see what it
@@ -609,7 +609,7 @@ export default [
 	// --- the internal prefix: invariants, not differentials -----------------
 
 	// writing under a mirror's name, by any route, must not change what the
-	// page reads under the real one. Natively a `scramjet-attr-src` attribute
+	// page reads under the real one. Natively a `cloudglide-attr-src` attribute
 	// is simply an unrelated attribute, so this holds bare too
 	invariant(
 		"prefix-writes-do-not-poison-mirror",
@@ -626,7 +626,7 @@ export default [
 				for (const [tag, attr, value] of [["img", "src", "own.png"], ["a", "href", "own"], ["div", "style", "color: red;"], ["div", "onclick", "void 0"], ["div", "nonce", "own"]]) {
 					const el = html(tag);
 					el.setAttribute(attr, value);
-					write(el, "scramjet-attr-" + attr, "https://evil.test/");
+					write(el, "cloudglide-attr-" + attr, "https://evil.test/");
 					assertEqual(el.getAttribute(attr), value, route + ": " + tag + " getAttribute(" + attr + ")");
 					assertEqual(el.getAttributeNS(null, attr), value, route + ": " + tag + " getAttributeNS(" + attr + ")");
 					assertEqual(el.getAttributeNode(attr).value, value, route + ": " + tag + " Attr.value");
@@ -634,7 +634,7 @@ export default [
 				}
 				const use = svg("use");
 				use.setAttribute("href", "#own");
-				write(use, "scramjet-attr-href", "https://evil.test/");
+				write(use, "cloudglide-attr-href", "https://evil.test/");
 				assertEqual(use.getAttribute("href"), "#own", route + ": svg use href");
 				assertEqual(use.href.baseVal, "#own", route + ": svg use href.baseVal");
 			}
@@ -644,7 +644,7 @@ export default [
 	invariant(
 		"prefix-writes-do-not-conjure-attributes",
 		`
-			for (const n of ["scramjet-attr-src", "SCRAMJET-ATTR-src", "scramjet-attr-nonce"]) {
+			for (const n of ["cloudglide-attr-src", "CLOUDGLIDE-ATTR-src", "cloudglide-attr-nonce"]) {
 				const img = html("img");
 				img.setAttribute(n, "https://evil.test/x.png");
 				img.setAttributeNS(null, n.toLowerCase(), "https://evil.test/y.png");
@@ -665,7 +665,7 @@ export default [
 			const img = html("img");
 			img.setAttribute("src", "own.png");
 			img.setAttribute("nonce", "own");
-			for (const n of ["scramjet-attr-src", "SCRAMJET-ATTR-SRC", "scramjet-attr-nonce", "scramjet-attr", "scramjet-attrx"]) {
+			for (const n of ["cloudglide-attr-src", "CLOUDGLIDE-ATTR-SRC", "cloudglide-attr-nonce", "cloudglide-attr", "cloudglide-attrx"]) {
 				img.removeAttribute(n);
 				img.removeAttributeNS(null, n);
 				img.toggleAttribute(n, false);
@@ -707,7 +707,7 @@ export default [
 				];
 				for (let i = 0; i < el.attributes.length; i++) seen.push(el.attributes.item(i).name);
 				for (const k in el.attributes) seen.push(k);
-				assert(!seen.some((n) => n.toLowerCase().includes("scramjet-attr")), el.localName + " exposes a mirror: " + JSON.stringify(seen));
+				assert(!seen.some((n) => n.toLowerCase().includes("cloudglide-attr")), el.localName + " exposes a mirror: " + JSON.stringify(seen));
 				assertEqual(el.attributes.length, el.getAttributeNames().length, el.localName + " length");
 			}
 			assert(!s.hasAttributes(), "a script with only a source has no attributes");
@@ -720,7 +720,7 @@ export default [
 			const img = html("img");
 			img.setAttribute("src", "a.png");
 			img.setAttribute("nonce", "n");
-			for (const n of ["scramjet-attr-src", "scramjet-attr-nonce"]) {
+			for (const n of ["cloudglide-attr-src", "cloudglide-attr-nonce"]) {
 				assertEqual(img.getAttribute(n), null, n + " getAttribute");
 				assertEqual(img.getAttributeNS(null, n), null, n + " getAttributeNS");
 				assert(!img.hasAttribute(n), n + " hasAttribute");
@@ -747,10 +747,10 @@ export default [
 			img.setAttribute("src", "a.png");
 			img.setAttribute("nonce", "n");
 			host.append(img);
-			assert(!img.matches("[scramjet-attr-src]"), "matches [scramjet-attr-src]");
-			assert(!img.matches("[scramjet-attr-nonce]"), "matches [scramjet-attr-nonce]");
-			assertEqual(host.querySelector("[scramjet-attr-src]"), null, "querySelector [scramjet-attr-src]");
-			assertEqual(host.querySelectorAll("[scramjet-attr-nonce='n']").length, 0, "querySelectorAll by mirror value");
+			assert(!img.matches("[cloudglide-attr-src]"), "matches [cloudglide-attr-src]");
+			assert(!img.matches("[cloudglide-attr-nonce]"), "matches [cloudglide-attr-nonce]");
+			assertEqual(host.querySelector("[cloudglide-attr-src]"), null, "querySelector [cloudglide-attr-src]");
+			assertEqual(host.querySelectorAll("[cloudglide-attr-nonce='n']").length, 0, "querySelectorAll by mirror value");
 		`
 	),
 	// the script source record is not a page-writable attribute either
@@ -759,7 +759,7 @@ export default [
 		`
 			for (const route of ["setAttribute", "setAttributeNS", "setAttributeNode"]) {
 				const s = html("script");
-				const n = "scramjet-attr-script-source-src";
+				const n = "cloudglide-attr-script-source-src";
 				const v = btoa("window.__elattrPoisoned = 1");
 				if (route === "setAttribute") s.setAttribute(n, v);
 				else if (route === "setAttributeNS") s.setAttributeNS(null, n, v);
@@ -775,14 +775,14 @@ export default [
 		"prefix-lookalikes-are-ordinary",
 		`
 			const d = html("div");
-			d.setAttribute("data-scramjet-attr-src", "1");
-			d.setAttribute("x-scramjet-attr", "2");
-			d.dataset.scramjetAttrHref = "3";
-			d.className = "scramjet-attr-src";
+			d.setAttribute("data-cloudglide-attr-src", "1");
+			d.setAttribute("x-cloudglide-attr", "2");
+			d.dataset.cloudglideAttrHref = "3";
+			d.className = "cloudglide-attr-src";
 			const s = svg("use");
-			s.setAttribute("SCRAMJET-ATTR-href", "#upper");
-			s.setAttribute("Scramjet-Attr-x", "y");
-			return { div: [state(d), d.dataset.scramjetAttrSrc, d.matches(".scramjet-attr-src")], svg: [state(s), probe(s, "SCRAMJET-ATTR-href"), s.getAttribute("href")] };
+			s.setAttribute("CLOUDGLIDE-ATTR-href", "#upper");
+			s.setAttribute("CloudGlide-Attr-x", "y");
+			return { div: [state(d), d.dataset.cloudglideAttrSrc, d.matches(".cloudglide-attr-src")], svg: [state(s), probe(s, "CLOUDGLIDE-ATTR-href"), s.getAttribute("href")] };
 		`
 	),
 
@@ -1505,7 +1505,7 @@ export default [
 		`
 			const calls = [];
 			class El extends HTMLElement {
-				static get observedAttributes() { return ["src", "href", "onclick", "style", "nonce", "sandbox", "integrity", "data-x", "scramjet-attr-src"]; }
+				static get observedAttributes() { return ["src", "href", "onclick", "style", "nonce", "sandbox", "integrity", "data-x", "cloudglide-attr-src"]; }
 				attributeChangedCallback(n, o, v) { calls.push([n, o, v]); }
 			}
 			customElements.define("elattr-plain-el", El);

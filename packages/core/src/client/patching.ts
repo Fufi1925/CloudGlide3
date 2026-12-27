@@ -9,7 +9,7 @@
 
 // type-only: `client.ts` imports from here, and a value import would close the
 // cycle at runtime
-import type { ScramjetClient } from "./client";
+import type { CloudGlideClient } from "./client";
 import { IFACE_NAME } from "@client/iface";
 import { getOwnPropertyDescriptorHandler } from "@client/helpers";
 import { AnyFunction } from "@/types";
@@ -275,7 +275,7 @@ export class Patcher {
 	private interceptClosed = false;
 	private fakePrototypes = new _Map<object, object>();
 
-	constructor(private readonly client: ScramjetClient) {}
+	constructor(private readonly client: CloudGlideClient) {}
 
 	/** Refuse every {@link intercept} from here on. */
 	closeIntercept(): void {
@@ -395,7 +395,7 @@ export class Patcher {
 				"reflectConstruct",
 				`"use strict";
 
-// SCRAMJET INTERCEPT
+// CLOUDGLIDE INTERCEPT
 // member: ${line(member)}
 // frame: ${frame}
 // location: ${line(this.client.url.href)}
@@ -693,12 +693,12 @@ return { apply, construct };
 		// Called bare, the way `constructLayer` and `Intercept` both do: nothing
 		// a handler throws is caught here. An interceptor throwing is not an
 		// interceptor broken - `client.errors` exists so members can throw the
-		// DOMException the spec asks for, and those are built in scramjet code,
+		// DOMException the spec asks for, and those are built in cloudglide code,
 		// so nothing here could tell one from a bug.
 		//
 		// Catching only to report and rethrow is no better: the rethrow moves the
 		// throw site into this file, which re-points the `filename` a page sees
-		// on the resulting error at scramjet.js. Nor may this swap
+		// on the resulting error at cloudglide.js. Nor may this swap
 		// `Error.prepareStackTrace` to look at the stack - it is global, and
 		// `shared/error.ts` wants it for `cleanErrors`.
 		slot.tramp.apply(handler.apply, handler, [ctx]);
@@ -908,12 +908,12 @@ return { apply, construct };
 	}
 
 	/**
-	 * Install scramjet's own implementation of an interface's members:
+	 * Install cloudglide's own implementation of an interface's members:
 	 * `handler` is a class extending the interface, and each member it declares
 	 * becomes the innermost layer of that member's slot.
 	 */
 	intercept(handler: any): void {
-		// the one implementation of a member is scramjet's, and every module
+		// the one implementation of a member is cloudglide's, and every module
 		// has installed its own by now. Anything after is layering on top of
 		// it, which is what `Proxy` and `Trap` are for
 		if (this.interceptClosed) {

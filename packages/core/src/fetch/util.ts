@@ -1,12 +1,12 @@
-import { isHtmlMimeType, ScramjetHeaders } from "@/shared";
+import { isHtmlMimeType, CloudGlideHeaders } from "@/shared";
 import { BareResponse } from "@mercuryworkshop/proxy-transports";
-import { ScramjetFetchParsed } from ".";
+import { CloudGlideFetchParsed } from ".";
 import { _Set, _URL } from "@/shared/snapshot";
 import { MAX_REFERRER_LENGTH } from "@rewriters/url";
 
 export function normalizeContentType(
-	parsed: ScramjetFetchParsed,
-	headers: ScramjetHeaders
+	parsed: CloudGlideFetchParsed,
+	headers: CloudGlideHeaders
 ) {
 	if (!isDocument(parsed)) return;
 
@@ -21,7 +21,7 @@ export function isRedirect(response: BareResponse) {
 	return response.status >= 300 && response.status < 400;
 }
 
-export function isDocument(parsed: ScramjetFetchParsed) {
+export function isDocument(parsed: CloudGlideFetchParsed) {
 	return parsed.destination === "document" || parsed.destination === "iframe";
 }
 

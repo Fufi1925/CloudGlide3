@@ -6,7 +6,7 @@ import { basicTest, multiFrameTest } from "../../../../testcommon.ts";
 // inherits its creator's - while its own URL serializes to the opaque "null"
 // and has no host at all.
 //
-// Everything scramjet keys per site therefore has two ways to go wrong, and
+// Everything cloudglide keys per site therefore has two ways to go wrong, and
 // both are asserted here against plain browser truth, so the bare harness is
 // the oracle:
 //

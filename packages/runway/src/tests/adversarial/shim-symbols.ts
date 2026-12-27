@@ -3,7 +3,7 @@ import { htmlTest } from "../../testcommon.ts";
 export default [
 	// the client's own symbol is on the global, where no browser has one
 	htmlTest({
-		name: "native-no-scramjet-symbols",
+		name: "native-no-cloudglide-symbols",
 		html: `<script>runTest(async () => {
 			assertEqual(JSON.stringify(Reflect.ownKeys(window).filter((k) => typeof k === "symbol").map(String)), "[]");
 			assertEqual(JSON.stringify(Object.getOwnPropertySymbols(window).map(String)), "[]");
@@ -12,11 +12,11 @@ export default [
 	}),
 	// the global's enumerable keys hold nothing of the proxy's either
 	htmlTest({
-		name: "native-no-scramjet-enumerable-globals",
+		name: "native-no-cloudglide-enumerable-globals",
 		html: `<script>runTest(async () => {
-			const keys = Object.keys(window).filter((k) => /scramjet/i.test(k));
+			const keys = Object.keys(window).filter((k) => /cloudglide/i.test(k));
 			const forIn = [];
-			for (const k in window) if (/scramjet/i.test(k)) forIn.push(k);
+			for (const k in window) if (/cloudglide/i.test(k)) forIn.push(k);
 			assertEqual(JSON.stringify([keys, forIn]), "[[],[]]");
 		}, true);</script>`,
 	}),
@@ -25,8 +25,8 @@ export default [
 	htmlTest({
 		name: "native-reflection-of-ordinary-objects-untouched",
 		html: `<script>runTest(async () => {
-			const record = { $scramjetVersion: 3 };
-			assertEqual(JSON.stringify(Reflect.ownKeys(record)), '["$scramjetVersion"]');
+			const record = { $cloudglideVersion: 3 };
+			assertEqual(JSON.stringify(Reflect.ownKeys(record)), '["$cloudglideVersion"]');
 			assertEqual(Object.keys(Object.getOwnPropertyDescriptors(record)).length, 1);
 			const frame = document.createElement("iframe");
 			document.documentElement.appendChild(frame);

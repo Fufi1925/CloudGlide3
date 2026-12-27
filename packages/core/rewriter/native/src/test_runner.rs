@@ -63,7 +63,7 @@ function $wrap(val) {
 
 function $prop(prop) {
     if (prop === "location" || prop === "top" || prop === "eval") {
-        return "$sj_"+prop
+        return "$cg_"+prop
     }
     return prop
 }
@@ -105,7 +105,7 @@ function check(val) {
 	#[test]
 	fn module_specifiers() {
 		let opts = RewriterOptions {
-			prefix: String::from("/scrammedjet/"),
+			prefix: String::from("/cloudglide/"),
 			base: String::from("https://google.com/glorngle/si.js"),
 			is_module: true,
 			..RewriterOptions::default()
@@ -123,12 +123,12 @@ function check(val) {
 				("@scope/pkg/file.js", "@scope/pkg/file.js"),
 				(
 					"./a.js",
-					"/scrammedjet/https%3A%2F%2Fgoogle.com%2Fglorngle%2Fa.js",
+					"/cloudglide/https%3A%2F%2Fgoogle.com%2Fglorngle%2Fa.js",
 				),
-				("/a.js", "/scrammedjet/https%3A%2F%2Fgoogle.com%2Fa.js"),
+				("/a.js", "/cloudglide/https%3A%2F%2Fgoogle.com%2Fa.js"),
 				(
 					"https://b.example/a.js",
-					"/scrammedjet/https%3A%2F%2Fb.example%2Fa.js",
+					"/cloudglide/https%3A%2F%2Fb.example%2Fa.js",
 				),
 			] {
 				let rewriter = NativeRewriter::new(&opts);
@@ -148,9 +148,9 @@ function check(val) {
 		let files = fs::read_dir("./tests").unwrap();
 
 		let opts = RewriterOptions {
-			prefix: String::from("/scrammedjet/"),
+			prefix: String::from("/cloudglide/"),
 			wrapfn: String::from("$wrap"),
-			wrappropertybase: String::from("$sj_"),
+			wrappropertybase: String::from("$cg_"),
 			wrappropertyfn: String::from("$prop"),
 			callfn: String::from("$call"),
 			cleanrestfn: String::from("$clean"),

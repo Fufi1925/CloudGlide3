@@ -48,7 +48,7 @@ export function getEventCollector(
                 break;
             }
             case "onclosetagend": {
-                // Scramjet's own hook; not one of upstream's events
+                // CloudGlide's own hook; not one of upstream's events
                 break;
             }
             default: {

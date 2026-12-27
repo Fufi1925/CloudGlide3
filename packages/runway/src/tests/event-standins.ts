@@ -2,7 +2,7 @@ import { WebSocketServer } from "ws";
 import { basicTest, htmlTest, serverTest, type Test } from "../testcommon.ts";
 
 /**
- * The events a listener is handed a stand-in for - the ones scramjet rewrites
+ * The events a listener is handed a stand-in for - the ones cloudglide rewrites
  * (`message`, `hashchange`, `storage`) and the ones it dispatches itself (a
  * fake WebSocket's) - behave like the real event wherever the page takes
  * them: as the receiver of a prototype member, through an assignment, and
@@ -38,7 +38,7 @@ window.PROBE = (e, keys) => {
 	return out;
 };
 // the event and its probe, taken inside the listener: after it, a dispatch
-// scramjet runs from script has already finished, and one the browser runs
+// cloudglide runs from script has already finished, and one the browser runs
 // has not
 window.CATCH = (target, type, keys, start) => new Promise((resolve) => {
 	target.addEventListener(type, (ev) => resolve([ev, PROBE(ev, keys)]), { once: true });
@@ -108,7 +108,7 @@ export default [
 	`
 	),
 
-	// fails for another reason: the page's `localStorage` is scramjet's wrapper
+	// fails for another reason: the page's `localStorage` is cloudglide's wrapper
 	// around the real area, and the two are never mapped onto each other - an
 	// event's `storageArea` is the real one, and the StorageEvent constructor
 	// rejects the wrapper as not a Storage
@@ -140,18 +140,18 @@ export default [
 
 	basicTest({
 		name: "standin-handler-global-takes-only-events",
-		scramjetOnly: true,
+		cloudglideOnly: true,
 		js: `
 			// the global an event handler content attribute's body calls is on
 			// the page's window, and the page can call it. Something that only
 			// looks like a browser event must come back untouched, never with the
 			// views that resolve a client id to another client's window
-			const standin = window["$scramjet$" + "standin"];
+			const standin = window["$cloudglide$" + "standin"];
 			assert(typeof standin === "function", "the global is there");
 			const fake = {
 				isTrusted: true,
 				type: "message",
-				data: { $scramjet$messagetype: "window", $scramjet$clientid: 1, $scramjet$origin: "https://a.example", $scramjet$data: 1 },
+				data: { $cloudglide$messagetype: "window", $cloudglide$clientid: 1, $cloudglide$origin: "https://a.example", $cloudglide$data: 1 },
 			};
 			assert(standin(fake) === fake, "a look-alike is not given a stand-in");
 			assert(fake.source === undefined, "and gets no source");
@@ -197,7 +197,7 @@ export default [
 		// an event the page made itself never gets a stand-in, and reads back
 		// exactly what it was given
 		const keys = ["data", "origin", "lastEventId", "source", "ports"];
-		const made = new MessageEvent("message", { data: { $scramjet$data: 1 }, origin: "https://made.example" });
+		const made = new MessageEvent("message", { data: { $cloudglide$data: 1 }, origin: "https://made.example" });
 		let got;
 		addEventListener("message", (ev) => (got = ev), { once: true });
 		dispatchEvent(made);

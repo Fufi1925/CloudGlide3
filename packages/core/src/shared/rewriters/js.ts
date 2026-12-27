@@ -1,4 +1,4 @@
-import { flagEnabled, ScramjetContext } from "@/shared";
+import { flagEnabled, CloudGlideContext } from "@/shared";
 import { URLMeta } from "@rewriters/url";
 
 import { getRewriter, JsRewriterOutput } from "@rewriters/wasm";
@@ -10,10 +10,10 @@ import {
 	Performance_now,
 } from "../snapshot";
 import { incumbencyMode } from "@/shared/incumbency";
-import type { ScramjetClient } from "@client/index";
+import type { CloudGlideClient } from "@client/index";
 import { registerRewrites } from "@client/shared/sourcemaps";
 
-// eslint-disable-next-line scramjet-core/no-globals
+// eslint-disable-next-line cloudglide-core/no-globals
 Error.stackTraceLimit = 50;
 
 /** A private PST registration ID, generated independently for each rewrite. */
@@ -40,7 +40,7 @@ type RewriterResult = {
 function rewriteJsWasm(
 	input: string | Uint8Array,
 	source: string | null,
-	context: ScramjetContext,
+	context: CloudGlideContext,
 	meta: URLMeta,
 	isModule: boolean,
 	inlineSourcemap: boolean,
@@ -95,11 +95,11 @@ function rewriteJsWasm(
 			dbg.time(meta, before, `oxc rewrite for "${source || "(unknown)"}"`);
 		}
 
-		const { js, map, scramtag, errors } = out;
+		const { js, map, cloudtag, errors } = out;
 
 		return {
 			js: typeof input === "string" ? TextDecoder_decode(js) : js,
-			tag: scramtag,
+			tag: cloudtag,
 			map,
 			errors,
 			scriptId,
@@ -112,7 +112,7 @@ function rewriteJsWasm(
 export function rewriteJsInner(
 	js: string | Uint8Array,
 	url: string | null,
-	context: ScramjetContext,
+	context: CloudGlideContext,
 	meta: URLMeta,
 	isModule = false
 ) {
@@ -122,7 +122,7 @@ export function rewriteJsInner(
 export function rewriteJs(
 	js: string | Uint8Array,
 	url: string | null,
-	context: ScramjetContext,
+	context: CloudGlideContext,
 	meta: URLMeta,
 	isModule = false,
 	/**
@@ -131,7 +131,7 @@ export function rewriteJs(
 	 * with it - the map goes in the script's prelude, and the script hands it
 	 * to its client itself when it runs.
 	 */
-	client?: ScramjetClient,
+	client?: CloudGlideClient,
 	/** see {@link eventHandlerPrelude} */
 	handlerPrelude = ""
 ): string | Uint8Array {
@@ -182,7 +182,7 @@ export function rewriteJs(
 export function rewriteScriptForReuse(
 	js: Uint8Array,
 	url: string,
-	context: ScramjetContext,
+	context: CloudGlideContext,
 	meta: URLMeta,
 	isModule: boolean
 ): { js: Uint8Array; idAt: number } | null {

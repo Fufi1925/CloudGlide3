@@ -150,7 +150,7 @@ Object_setPrototypeOf(Node.prototype, null);
 
 /**
  * Builds a {@link Document} out of parser events. The replacement for
- * domhandler's `DomHandler`, minus the options scramjet never set.
+ * domhandler's `DomHandler`, minus the options cloudglide never set.
  */
 export class DomBuilder implements Partial<Handler> {
 	root = new Document();
