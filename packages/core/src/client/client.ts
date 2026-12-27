@@ -3,7 +3,7 @@ import {
 	ProxyTransport,
 	RawHeaders,
 } from "@mercuryworkshop/proxy-transports";
-import { SCRAMJETCLIENT } from "@/symbols";
+import { CLOUDGLIDECLIENT } from "@/symbols";
 import { generatedFrameName } from "@client/helpers";
 import { createLocationProxy } from "@client/location";
 import { createWrapFn } from "@client/shared/wrap";
@@ -19,8 +19,8 @@ import {
 	flagEnabled,
 	BooleanFlag,
 	HtmlRewriterHooks,
-	ScramjetContext,
-	ScramjetHeaders,
+	CloudGlideContext,
+	CloudGlideHeaders,
 } from "@/shared";
 import { iswindow } from "./entry";
 import { SingletonBox } from "./singletonbox";
@@ -28,7 +28,7 @@ import { AttributeLayer } from "./attributes";
 import { rewriteJs } from "@rewriters/js";
 import { TextLayer } from "./text";
 import { Patcher, type Proxy, type Trap } from "./patching";
-import { ScramjetConfig } from "@/types";
+import { CloudGlideConfig } from "@/types";
 import { Tap } from "@/Tap";
 import { type CookieSyncEntry, type CookieSyncOptions } from "@/fetch";
 import { AnyFunction } from "@/types";
@@ -66,25 +66,25 @@ import { NativeErrors } from "./nativeerror";
 export { GlobalScope } from "./patching";
 export type { ProxyCtx, Proxy, TrapCtx, Trap, Trampoline } from "./patching";
 
-export type ScramjetClientInit = {
-	context: ScramjetContext;
+export type CloudGlideClientInit = {
+	context: CloudGlideContext;
 	transport: ProxyTransport;
 	sendSetCookie: (
 		cookies: CookieSyncEntry[],
 		options?: CookieSyncOptions
 	) => Promise<void>;
 	shouldBlockMessageEvent?: (ev: MessageEvent) => boolean;
-	hookSubcontext: (self: Self, frame?: HTMLIFrameElement) => ScramjetClient;
+	hookSubcontext: (self: Self, frame?: HTMLIFrameElement) => CloudGlideClient;
 	initHeaders: RawHeaders;
 	/** document.referrer, for a document the proxy served. */
 	referrer?: string;
 };
 
-export type ScramjetModule = {
-	enabled: (client: ScramjetClient, self: GlobalThis) => boolean | undefined;
-	disabled: (client: ScramjetClient, self: GlobalThis) => void | undefined;
+export type CloudGlideModule = {
+	enabled: (client: CloudGlideClient, self: GlobalThis) => boolean | undefined;
+	disabled: (client: CloudGlideClient, self: GlobalThis) => void | undefined;
 	order: number | undefined;
-	default: (client: ScramjetClient, self: GlobalThis) => void;
+	default: (client: CloudGlideClient, self: GlobalThis) => void;
 };
 
 function findBox(global: Window, seen: Window[]): SingletonBox | null {
@@ -92,8 +92,8 @@ function findBox(global: Window, seen: Window[]): SingletonBox | null {
 	seen[seen.length] = global;
 
 	try {
-		if ((SCRAMJETCLIENT in global) as any) {
-			return global[SCRAMJETCLIENT].box;
+		if ((CLOUDGLIDECLIENT in global) as any) {
+			return global[CLOUDGLIDECLIENT].box;
 		}
 	} catch {}
 
@@ -124,7 +124,7 @@ function findBox(global: Window, seen: Window[]): SingletonBox | null {
 	return null;
 }
 
-/** the longest URL {@link ScramjetClient.unrewriteUrl} remembers */
+/** the longest URL {@link CloudGlideClient.unrewriteUrl} remembers */
 const UNREWRITTEN_URL_MAX = 2048;
 /** how much, in characters, one remembered evaluated string may take up */
 const EVALUATED_ENTRY_MAX = 256 * 1024;
@@ -132,7 +132,7 @@ const EVALUATED_ENTRY_MAX = 256 * 1024;
 const EVALUATED_TOTAL_MAX = 2 * 1024 * 1024;
 
 /** what a `client.native` view wraps */
-// eslint-disable-next-line scramjet-core/no-globals -- evaluated at load
+// eslint-disable-next-line cloudglide-core/no-globals -- evaluated at load
 const VIEW_TARGET = Symbol("native view target");
 
 /**
@@ -241,7 +241,7 @@ function isAboutBlankOrSrcdoc(url: _URL): boolean {
 	);
 }
 
-export class ScramjetClient {
+export class CloudGlideClient {
 	locationProxy: any;
 	indirectEval: any;
 	private readonly creatorOrigin: string | null;
@@ -252,7 +252,7 @@ export class ScramjetClient {
 	 * its base URL, which an about:blank or srcdoc document resolves against
 	 * in place of its own URL.
 	 */
-	private readonly creator: ScramjetClient | null;
+	private readonly creator: CloudGlideClient | null;
 	/** whether this document's frame sandbox forces it into an opaque origin */
 	private readonly sandboxedOrigin: boolean;
 	serviceWorker: ServiceWorkerContainer;
@@ -273,9 +273,9 @@ export class ScramjetClient {
 	/** Every member patched in this realm, and how: see {@link Patcher}. */
 	private readonly patcher: Patcher;
 
-	context: ScramjetContext;
+	context: CloudGlideContext;
 
-	initHeaders: ScramjetHeaders;
+	initHeaders: CloudGlideHeaders;
 
 	/**
 	 * document.referrer as the proxy worked it out when it served the
@@ -398,11 +398,11 @@ export class ScramjetClient {
 
 	constructor(
 		public global: GlobalThis,
-		public init: ScramjetClientInit
+		public init: CloudGlideClientInit
 	) {
-		if (SCRAMJETCLIENT in global) {
+		if (CLOUDGLIDECLIENT in global) {
 			dbg.error(
-				"attempted to initialize a scramjet client, but one is already loaded - this is very bad"
+				"attempted to initialize a cloudglide client, but one is already loaded - this is very bad"
 			);
 			throw new Error();
 		}
@@ -428,7 +428,7 @@ export class ScramjetClient {
 
 		this.context = init.context;
 		if (init.initHeaders)
-			this.initHeaders = ScramjetHeaders.fromRawHeaders(init.initHeaders);
+			this.initHeaders = CloudGlideHeaders.fromRawHeaders(init.initHeaders);
 		// the content security policy is this document's response's, not the
 		// one a client hooked early started out with
 		this.box.cspStates.delete(this);
@@ -450,7 +450,7 @@ export class ScramjetClient {
 		this.serviceWorker = this.global.navigator.serviceWorker;
 
 		if (iswindow) {
-			global.document[SCRAMJETCLIENT] = this;
+			global.document[CLOUDGLIDECLIENT] = this;
 		}
 
 		this.indirectEval = createIndirectEval(this);
@@ -510,7 +510,7 @@ export class ScramjetClient {
 		};
 		this.locationProxy = createLocationProxy(this, global);
 
-		global[SCRAMJETCLIENT] = this;
+		global[CLOUDGLIDECLIENT] = this;
 	}
 
 	/** Apply document injection init when a client was already installed (e.g. early contentWindow). */
@@ -519,7 +519,7 @@ export class ScramjetClient {
 		referrer?: string;
 		cookies?: string;
 	}) {
-		this.initHeaders = ScramjetHeaders.fromRawHeaders(init.initHeaders);
+		this.initHeaders = CloudGlideHeaders.fromRawHeaders(init.initHeaders);
 		// the content security policy is this document's response's, not the
 		// one a client hooked early started out with
 		this.box.cspStates.delete(this);
@@ -538,7 +538,7 @@ export class ScramjetClient {
 			recursive: true,
 		});
 
-		const modules: ScramjetModule[] = [];
+		const modules: CloudGlideModule[] = [];
 
 		for (const key of drain(context.keys())) {
 			if (!key.endsWith(".ts")) continue;
@@ -547,7 +547,7 @@ export class ScramjetClient {
 				(key.startsWith("./worker/") && "WorkerGlobalScope" in this.global) ||
 				key.startsWith("./shared/")
 			) {
-				modules.push(context(key) as ScramjetModule);
+				modules.push(context(key) as CloudGlideModule);
 			}
 		}
 
@@ -568,7 +568,7 @@ export class ScramjetClient {
 					module.default(this, this.global);
 				else if (module.disabled) module.disabled(this, this.global);
 			} catch (err) {
-				dbg.error("failed to install scramjet module", err);
+				dbg.error("failed to install cloudglide module", err);
 			}
 		}
 
@@ -594,7 +594,7 @@ export class ScramjetClient {
 	 * `addEventListener` / `removeEventListener` as the page sees them *after*
 	 * hooking - `shared/event.ts`'s interceptors, not the natives.
 	 *
-	 * For a listener scramjet registers on the page's behalf, like the one
+	 * For a listener cloudglide registers on the page's behalf, like the one
 	 * behind a faked `on*` handler (see `EventHandlerSlot`). Going through the
 	 * interceptor is the point: that is what hands it the same stand-in event
 	 * the page's own listeners get. Captured once in `hook`, because reading it
@@ -606,7 +606,7 @@ export class ScramjetClient {
 	/**
 	 * Dispatch `event` at `target` on the platform's behalf.
 	 *
-	 * For an event the browser would have fired but cannot, because scramjet
+	 * For an event the browser would have fired but cannot, because cloudglide
 	 * fakes the object that fires it - a WebSocket's `open`, `message`,
 	 * `close` and `error`. Anything dispatched from script reads back
 	 * `isTrusted === false`, and `isTrusted` is [LegacyUnforgeable], so the
@@ -615,7 +615,7 @@ export class ScramjetClient {
 	 *
 	 * Through the saved native rather than `target.dispatchEvent`: that is a
 	 * prototype lookup the page can redirect, and it would then be handed every
-	 * event scramjet fires.
+	 * event cloudglide fires.
 	 */
 	dispatchEvent(target: EventTarget, event: Event): boolean {
 		this.box.trustedEvents.add(event);
@@ -687,7 +687,7 @@ export class ScramjetClient {
 	 * outside the sandbox: the embedder's own page, or another proxy's frame.
 	 *
 	 * That null is a definite answer, not a missing one. The document has an
-	 * origin; it is just not one of the origins scramjet models, so it is not
+	 * origin; it is just not one of the origins cloudglide models, so it is not
 	 * equal to any site's. A security comparison must therefore *reject* on it
 	 * rather than fall through - see `dom/history.ts` and `dom/open.ts` - and
 	 * anything keying state on it needs a bucket of its own, which is what
@@ -757,7 +757,7 @@ export class ScramjetClient {
 	 *
 	 * https://html.spec.whatwg.org/multipage/document-sequences.html#creating-a-new-browsing-context
 	 */
-	private captureCreator(): ScramjetClient | null {
+	private captureCreator(): CloudGlideClient | null {
 		// a worker has neither relationship, and its URL is never about:blank
 		if (!iswindow) return null;
 
@@ -836,7 +836,7 @@ export class ScramjetClient {
 	 * what `MessageEvent.origin` says.
 	 *
 	 * Unlike {@link siteOrigin} it can say *opaque*: a sandboxed frame, a
-	 * `data:` document, and an about:blank with no creator scramjet knows each
+	 * `data:` document, and an about:blank with no creator cloudglide knows each
 	 * get an origin equal to nothing but itself, not a shared "null" that would
 	 * match every other opaque document.
 	 *
@@ -883,7 +883,7 @@ export class ScramjetClient {
 		this.patcher.RawTrap(target, prop, descriptor, debugname);
 	}
 
-	/** Install scramjet's own implementation of an interface's members. */
+	/** Install cloudglide's own implementation of an interface's members. */
 	Intercept(handler: any): void {
 		this.patcher.intercept(handler);
 	}
@@ -959,27 +959,27 @@ export class ScramjetClient {
 	}
 
 	/**
-	 * This window's parent, as far as scramjet can see it: `"top"` for a
+	 * This window's parent, as far as cloudglide can see it: `"top"` for a
 	 * top-level window, `"unreachable"` for a parent in another origin (an
-	 * opaque sandboxed frame's), `"foreign"` for one scramjet does not control
+	 * opaque sandboxed frame's), `"foreign"` for one cloudglide does not control
 	 * - the embedder - and otherwise the parent's client.
 	 */
-	parentFrame(): ScramjetClient | "top" | "unreachable" | "foreign" {
+	parentFrame(): CloudGlideClient | "top" | "unreachable" | "foreign" {
 		try {
 			// `window.parent` is replaceable, so the page's may be anything
 			const parent = new this.native.window(this.global).parent.window;
 			if (parent === this.global.window) return "top";
 
-			return parent[SCRAMJETCLIENT] ?? "foreign";
+			return parent[CLOUDGLIDECLIENT] ?? "foreign";
 		} catch {
 			return "unreachable";
 		}
 	}
 
-	/** The topmost scramjet-controlled window this one is inside, or itself. */
-	topmostClient(): ScramjetClient {
+	/** The topmost cloudglide-controlled window this one is inside, or itself. */
+	topmostClient(): CloudGlideClient {
 		// eslint-disable-next-line @typescript-eslint/no-this-alias
-		let current: ScramjetClient = this;
+		let current: CloudGlideClient = this;
 		for (;;) {
 			const parent = current.parentFrame();
 			if (typeof parent !== "object") return current;
@@ -989,8 +989,8 @@ export class ScramjetClient {
 
 	/**
 	 * Whether this window is the emulated top-level: the site's top document,
-	 * really a frame in an embedder scramjet does not control - a
-	 * `ScramjetFrame`, or a tab in the browser UI.
+	 * really a frame in an embedder cloudglide does not control - a
+	 * `CloudGlideFrame`, or a tab in the browser UI.
 	 */
 	get isEmulatedTop(): boolean {
 		if (!iswindow) return false;
@@ -1001,7 +1001,7 @@ export class ScramjetClient {
 
 	/**
 	 * The real name of this window, which a target has to say to reach it -
-	 * one scramjet makes up when it has none. The page never sees that one
+	 * one cloudglide makes up when it has none. The page never sees that one
 	 * (see `dom/name.ts`), and the page's own name replaces it when it sets one.
 	 */
 	frameName(): string {
@@ -1015,13 +1015,13 @@ export class ScramjetClient {
 		return flagEnabled(flag, this.context);
 	}
 
-	get config(): ScramjetConfig {
+	get config(): CloudGlideConfig {
 		return this.context.config;
 	}
 
 	// The client whose realm created `obj`.
 	// note: this is based on a heuristic that can be fooled, i don't know of a 100% reliable way to do this
-	relevantClient(obj: any): ScramjetClient {
+	relevantClient(obj: any): CloudGlideClient {
 		let current = obj;
 
 		// bounded: a page can build an arbitrarily long prototype chain

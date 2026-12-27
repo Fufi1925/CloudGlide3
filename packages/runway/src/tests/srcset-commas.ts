@@ -9,8 +9,8 @@ const PNG = Buffer.from(
 
 export default [
 	serverTest({
-		// one server serves both harnesses; this checks what scramjet requests
-		scramjetOnly: true,
+		// one server serves both harnesses; this checks what cloudglide requests
+		cloudglideOnly: true,
 		name: "srcset-commas-in-urls-loads-the-candidate",
 		start: async (server, _port, { pass, fail }) => {
 			server.on("request", (req, res) => {

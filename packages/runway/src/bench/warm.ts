@@ -2,7 +2,7 @@
 // a repeat view: a site loaded, then loaded again in the same browser session,
 // and the second load measured. "bare" is served over TLS under the site's own
 // names, so the browser's HTTP and code caches work as they do for a user;
-// "sj" is scramjet as the harness runs it; "sjc" adds the demo's
+// "sj" is cloudglide as the harness runs it; "sjc" adds the demo's
 // HttpCachePlugin.
 import fs from "node:fs";
 import os from "node:os";
@@ -27,15 +27,15 @@ const tls = {
 const HTTPS_PORT = 4593;
 
 process.env.RUNWAY_PORT_BASE ??= "4580";
-const { startHarness, PORT } = await import("../harness/scramjet/index.ts");
+const { startHarness, PORT } = await import("../harness/cloudglide/index.ts");
 // --base <root>: modes "base" and "basec" (with the plugin) run that build
 const baseRoot = opt("base", "");
 let BASE_PORT = 0;
 if (baseRoot) {
 	const saved = { ...process.env };
 	process.env.RUNWAY_PORT_BASE = String(PORT + 4);
-	process.env.RUNWAY_SCRAMJET_ROOT = baseRoot;
-	const base = await import("../harness/scramjet/index.ts?base");
+	process.env.RUNWAY_CLOUDGLIDE_ROOT = baseRoot;
+	const base = await import("../harness/cloudglide/index.ts?base");
 	BASE_PORT = base.PORT;
 	await base.startHarness();
 	process.env = saved;
@@ -119,7 +119,7 @@ async function run(mode: string, store: Store, url: string): Promise<Sample> {
 			await page.waitForTimeout(500);
 			const s0 = await script();
 			const navigated = page.waitForEvent("framenavigated", {
-				predicate: (f) => f === frame && f.url().includes("/~/sj/"),
+				predicate: (f) => f === frame && f.url().includes("/~/cg/"),
 				timeout: 60000,
 			});
 			await page.evaluate((u) => (window as any).__runwayNavigate(u), url);

@@ -1,11 +1,11 @@
-import { ScramjetClient } from "@client/index";
+import { CloudGlideClient } from "@client/index";
 import { Constructor, Type } from "@client/webidl";
 import { readEventSourceInit } from "@client/helpers";
 
-export const enabled = (client: ScramjetClient, self: Self) =>
+export const enabled = (client: CloudGlideClient, self: Self) =>
 	"EventSource" in self;
 
-export default function (client: ScramjetClient) {
+export default function (client: CloudGlideClient) {
 	client.Intercept(class extends EventSource {
 		// https://html.spec.whatwg.org/multipage/server-sent-events.html#the-eventsource-interface
 		@Constructor("USVString", "optional EventSourceInit")

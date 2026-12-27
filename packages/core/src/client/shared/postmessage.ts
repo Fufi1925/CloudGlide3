@@ -1,5 +1,5 @@
 import { iswindow, isworker } from "@client/entry";
-import { GlobalScope, ScramjetClient } from "@client/index";
+import { GlobalScope, CloudGlideClient } from "@client/index";
 import {
 	Math_random,
 	Object_hasOwn,
@@ -77,16 +77,16 @@ function resolveWindowPostMessage(args: any[]): {
  * data.
  */
 export type WindowMessageEnvelope = {
-	$scramjet$messagetype: "window";
+	$cloudglide$messagetype: "window";
 	/** the sender's origin, serialized - what `MessageEvent.origin` says */
-	$scramjet$origin: string;
-	$scramjet$data: any;
-	$scramjet$clientid: string;
+	$cloudglide$origin: string;
+	$cloudglide$data: any;
+	$cloudglide$clientid: string;
 	/**
-	 * The {@link ScramjetClient.originKey} the recipient's document has to have
+	 * The {@link CloudGlideClient.originKey} the recipient's document has to have
 	 * for the message to be delivered, or null for `"*"`.
 	 */
-	$scramjet$target: string | null;
+	$cloudglide$target: string | null;
 };
 
 /** whether `data` is an envelope {@link WindowMessageEnvelope} describes */
@@ -94,9 +94,9 @@ export function isWindowEnvelope(data: unknown): data is WindowMessageEnvelope {
 	return (
 		typeof data === "object" &&
 		data !== null &&
-		Object_hasOwn(data, "$scramjet$messagetype") &&
-		(data as WindowMessageEnvelope).$scramjet$messagetype === "window" &&
-		Object_hasOwn(data, "$scramjet$target")
+		Object_hasOwn(data, "$cloudglide$messagetype") &&
+		(data as WindowMessageEnvelope).$cloudglide$messagetype === "window" &&
+		Object_hasOwn(data, "$cloudglide$target")
 	);
 }
 
@@ -105,7 +105,7 @@ export function serializeOriginKey(key: string): string {
 	return String_startsWith(key, "about-opaque://") ? "null" : key;
 }
 
-export default function (client: ScramjetClient, self: Self) {
+export default function (client: CloudGlideClient, self: Self) {
 	const getLegacyRealm = (args: any[]) => {
 		let pollutant: any;
 
@@ -141,7 +141,7 @@ export default function (client: ScramjetClient, self: Self) {
 				// before anything below can run page code: converting the
 				// options runs getters, and a getter that posts a message of
 				// its own is not the caller of this one
-				let sender: ScramjetClient | null | undefined = incumbentFor(
+				let sender: CloudGlideClient | null | undefined = incumbentFor(
 					client,
 					interceptDepth(client)
 				);
@@ -180,11 +180,11 @@ export default function (client: ScramjetClient, self: Self) {
 				}
 
 				const envelope: WindowMessageEnvelope = {
-					$scramjet$messagetype: "window",
-					$scramjet$origin: serializeOriginKey(sender.originKey),
-					$scramjet$data: message,
-					$scramjet$clientid: sender.id,
-					$scramjet$target: target,
+					$cloudglide$messagetype: "window",
+					$cloudglide$origin: serializeOriginKey(sender.originKey),
+					$cloudglide$data: message,
+					$cloudglide$clientid: sender.id,
+					$cloudglide$target: target,
 				};
 
 				// serialization, transfer and its errors, and the queued task
@@ -219,7 +219,7 @@ export default function (client: ScramjetClient, self: Self) {
 			const data = new client.native.MessageEvent(event).data;
 			if (!isWindowEnvelope(data)) return;
 
-			const target = data.$scramjet$target;
+			const target = data.$cloudglide$target;
 			if (target === null || target === client.originKey) return;
 
 			new client.native.Event(event).stopImmediatePropagation();
@@ -230,18 +230,18 @@ export default function (client: ScramjetClient, self: Self) {
 	client.Proxy("BroadcastChannel.prototype.postMessage", {
 		apply(ctx) {
 			ctx.args[0] = {
-				$scramjet$messagetype: "window",
+				$cloudglide$messagetype: "window",
 				// TODO: need to actually look up the broadcastchannel itself in box i think
-				$scramjet$origin: client.url.origin,
-				$scramjet$data: ctx.args[0],
+				$cloudglide$origin: client.url.origin,
+				$cloudglide$data: ctx.args[0],
 			};
 		},
 	});
 
 	const makeWorkerPostMessageBody = (message: any) => {
 		return {
-			$scramjet$messagetype: "worker",
-			$scramjet$data: message,
+			$cloudglide$messagetype: "worker",
+			$cloudglide$data: message,
 		};
 	};
 

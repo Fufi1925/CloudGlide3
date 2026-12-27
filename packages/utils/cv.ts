@@ -6,7 +6,7 @@ export default definePackage(import.meta.dirname, {
 	name: "utils",
 	tasks: {
 		build: {
-			desc: "bundle scramjet-utils",
+			desc: "bundle cloudglide-utils",
 			deps: ["core:build", "controller:build"],
 			inputs: [
 				"src/**",
@@ -14,11 +14,11 @@ export default definePackage(import.meta.dirname, {
 				"tsconfig*.json",
 				"../../rspack.config.ts",
 			],
-			outputs: ["dist/scramjet-utils.js", "dist/scramjet-utils.mjs"],
+			outputs: ["dist/cloudglide-utils.js", "dist/cloudglide-utils.mjs"],
 			run: (ctx) =>
 				runRspack(
 					join(ctx.dir, "../../rspack.config.ts"),
-					["scramjet-utils-iife", "scramjet-utils-esmodule"],
+					["cloudglide-utils-iife", "cloudglide-utils-esmodule"],
 					{ mode: "production", log: ctx.log }
 				),
 		},

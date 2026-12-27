@@ -3,7 +3,7 @@
 import http from "node:http";
 import { chromium } from "playwright";
 process.env.RUNWAY_PORT_BASE ??= "4580";
-const { startHarness, PORT } = await import("../harness/scramjet/index.ts");
+const { startHarness, PORT } = await import("../harness/cloudglide/index.ts");
 await startHarness();
 const hits: Record<string, number> = {};
 let earlyAt = 0,
@@ -52,7 +52,7 @@ await page.evaluate(
 const frame = (await (await page.$("#testframe"))!.contentFrame())!;
 async function visit(u: string) {
 	const nav = page.waitForEvent("framenavigated", {
-		predicate: (f) => f === frame && f.url().includes("/~/sj/"),
+		predicate: (f) => f === frame && f.url().includes("/~/cg/"),
 	});
 	await page.evaluate((u) => (window as any).__runwayNavigate(u), u);
 	await nav;

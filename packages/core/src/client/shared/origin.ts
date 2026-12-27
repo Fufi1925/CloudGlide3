@@ -1,7 +1,7 @@
-import { GlobalScope, ScramjetClient } from "@client/index";
+import { GlobalScope, CloudGlideClient } from "@client/index";
 import { Type } from "@client/webidl";
 
-export default function (client: ScramjetClient) {
+export default function (client: CloudGlideClient) {
 	// https://html.spec.whatwg.org/multipage/webappapis.html#dom-origin
 	client.Intercept(class extends GlobalScope {
 		/**

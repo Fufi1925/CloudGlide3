@@ -4,7 +4,7 @@ import type {
 	TransferrableResponse,
 } from "@mercuryworkshop/proxy-transports";
 
-import { RpcHelper } from "@mercuryworkshop/rpc";
+import { RpcHelper } from "@cloudglide3/rpc";
 import type { Config } from ".";
 import { CONTROLLERFRAME } from "./symbols";
 import type {
@@ -15,14 +15,14 @@ import type {
 } from "./types";
 import {
 	CookieJar,
-	SCRAMJETCLIENT,
-	ScramjetClient,
+	CLOUDGLIDECLIENT,
+	CloudGlideClient,
 	setWasm,
 	Tap,
 	type CookieSyncOptions,
-	type ScramjetConfig,
-	type ScramjetContext,
-} from "@mercuryworkshop/scramjet";
+	type CloudGlideConfig,
+	type CloudGlideContext,
+} from "@cloudglide3/cloudglide";
 
 const MessagePort_postMessage = MessagePort.prototype.postMessage;
 const postMessage = (
@@ -166,12 +166,12 @@ const sw = navigator.serviceWorker?.controller;
 
 type Init = {
 	config: Config;
-	sjconfig: ScramjetConfig;
+	sjconfig: CloudGlideConfig;
 	prefix: URL;
 	cookies: string;
 	yieldGetInjectScripts: (
 		config: Config,
-		sjconfig: ScramjetConfig,
+		sjconfig: CloudGlideConfig,
 		prefix: URL,
 		cookieJar: CookieJar,
 		codecEncode: (input: string) => string,
@@ -185,8 +185,8 @@ type Init = {
 };
 
 export function load(init: Init) {
-	if (SCRAMJETCLIENT in globalThis) {
-		((globalThis as any)[SCRAMJETCLIENT] as ScramjetClient).syncDocumentInit({
+	if (CLOUDGLIDECLIENT in globalThis) {
+		((globalThis as any)[CLOUDGLIDECLIENT] as CloudGlideClient).syncDocumentInit({
 			initHeaders: init.initHeaders,
 			referrer: init.referrer,
 			cookies: init.cookies,
@@ -213,7 +213,7 @@ export function load(init: Init) {
 }
 
 class ExecutionContextWrapper {
-	client!: ScramjetClient;
+	client!: CloudGlideClient;
 	cookieJar: CookieJar;
 	transport: RemoteTransport;
 	private handleServiceWorkerCookieMessage: (event: MessageEvent) => void;
@@ -287,10 +287,10 @@ class ExecutionContextWrapper {
 			this.handleServiceWorkerCookieMessage
 		);
 
-		this.injectScramjet();
+		this.injectCloudGlide();
 	}
 
-	injectScramjet() {
+	injectCloudGlide() {
 		const frame = this.global.frameElement as HTMLIFrameElement | null;
 		let controllerFrame = frame?.[CONTROLLERFRAME];
 		let isTopLevel = true;
@@ -298,7 +298,7 @@ class ExecutionContextWrapper {
 			isTopLevel = false;
 			let currentwin = this.global.window;
 			while (currentwin.parent !== currentwin) {
-				const currentclient = currentwin[SCRAMJETCLIENT];
+				const currentclient = currentwin[CLOUDGLIDECLIENT];
 				if (!currentclient) {
 					currentwin = currentwin.parent.window;
 					continue;
@@ -312,7 +312,7 @@ class ExecutionContextWrapper {
 				currentwin = currentwin.parent.window;
 			}
 		}
-		const context: ScramjetContext = {
+		const context: CloudGlideContext = {
 			config: this.init.sjconfig,
 			prefix: this.init.prefix,
 			cookieJar: this.cookieJar,
@@ -329,7 +329,7 @@ class ExecutionContextWrapper {
 				codecDecode: this.init.codecDecode,
 			},
 		};
-		this.client = new ScramjetClient(this.global, {
+		this.client = new CloudGlideClient(this.global, {
 			context,
 			transport: this.transport,
 			sendSetCookie: async (cookies, options) => {

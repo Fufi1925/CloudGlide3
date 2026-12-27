@@ -14,9 +14,9 @@ const opt = (name: string, def: string) => {
 const sites = opt("sites", "cnn,youtube,github,discord").split(",");
 const N = Number(opt("n", "5"));
 const root = opt("root", "");
-if (root) process.env.RUNWAY_SCRAMJET_ROOT = root;
+if (root) process.env.RUNWAY_CLOUDGLIDE_ROOT = root;
 process.env.RUNWAY_PORT_BASE ??= "4580";
-const { startHarness, PORT } = await import("../harness/scramjet/index.ts");
+const { startHarness, PORT } = await import("../harness/cloudglide/index.ts");
 await startHarness();
 
 const browser = await chromium.launch({
@@ -51,8 +51,8 @@ for (const site of sites) {
 		}));
 	const res = await page.evaluate(
 		({ bodies, N }) => {
-			const sj = (window as any).$scramjet;
-			const ctx = (window as any).__runwayScramjetFrame.context;
+			const sj = (window as any).$cloudglide;
+			const ctx = (window as any).__runwayCloudGlideFrame.context;
 			const enc = new TextEncoder();
 			const bytes = bodies.map((b) => ({ url: b.url, u8: enc.encode(b.text) }));
 			const run = () => {

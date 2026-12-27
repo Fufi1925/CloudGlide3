@@ -32,15 +32,6 @@ const rustTools: Requirement[] = [
 		install: ["cargo", "install", "wasm-opt"],
 		hint: "binaryen: https://github.com/WebAssembly/binaryen",
 	},
-	{
-		bin: "wasm-snip",
-		install: [
-			"cargo",
-			"install",
-			"--git",
-			"https://github.com/r58playz/wasm-snip",
-		],
-	},
 ];
 
 // functions the rewriter never reaches; snipping them keeps oxc's ts/jsx paths out of the binary
@@ -167,7 +158,13 @@ async function buildWasm(ctx: TaskContext) {
 	);
 
 	const snipped = join(out, "wasm_snipped.wasm");
-	await ctx.sh`wasm-snip ${join(out, "wasm_bg.wasm")} -o ${snipped} -p ${SNIP}`;
+	try {
+		await ctx.sh`wasm-snip ${join(out, "wasm_bg.wasm")} -o ${snipped} -p ${SNIP}`;
+	} catch {
+		// snipping is a size optimization only; the un-snipped wasm works as-is
+		ctx.log("wasm-snip unavailable, using the un-snipped rewriter wasm");
+		await fs.copyFile(join(out, "wasm_bg.wasm"), snipped);
+	}
 
 	const optimized = join(out, "optimized.wasm");
 	if (release) {
@@ -186,7 +183,7 @@ async function buildWasm(ctx: TaskContext) {
 	}
 
 	await fs.mkdir(dist, { recursive: true });
-	await fs.copyFile(optimized, join(dist, "scramjet.wasm"));
+	await fs.copyFile(optimized, join(dist, "cloudglide.wasm"));
 }
 
 export default definePackage(import.meta.dirname, {
@@ -202,7 +199,7 @@ export default definePackage(import.meta.dirname, {
 				"rewriter/rust-toolchain.toml",
 			],
 			outputs: [
-				"dist/scramjet.wasm",
+				"dist/cloudglide.wasm",
 				"rewriter/wasm/out/wasm.js",
 				"rewriter/wasm/out/wasm_bg.wasm",
 			],
@@ -218,7 +215,7 @@ export default definePackage(import.meta.dirname, {
 			run: buildWasm,
 		},
 		build: {
-			desc: "bundle scramjet (iife, esm, bundled variants)",
+			desc: "bundle cloudglide (iife, esm, bundled variants)",
 			deps: [":wasm"],
 			inputs: [
 				"src/**",
@@ -229,21 +226,21 @@ export default definePackage(import.meta.dirname, {
 				"tools/intercept-heritage-loader.mjs",
 			],
 			outputs: [
-				"dist/scramjet.js",
-				"dist/scramjet.mjs",
-				"dist/scramjet_bundled.js",
-				"dist/scramjet_bundled.mjs",
-				"dist/scramjet-external.mjs",
+				"dist/cloudglide.js",
+				"dist/cloudglide.mjs",
+				"dist/cloudglide_bundled.js",
+				"dist/cloudglide_bundled.mjs",
+				"dist/cloudglide-external.mjs",
 				"dist/types/index.d.ts",
 			],
 			run: (ctx) =>
 				runRspack(
 					join(ctx.dir, "../../rspack.config.ts"),
 					[
-						"scramjet-iife",
-						"scramjet-iife-bundled",
-						"scramjet-esmodule",
-						"scramjet-esmodule-bundled",
+						"cloudglide-iife",
+						"cloudglide-iife-bundled",
+						"cloudglide-esmodule",
+						"cloudglide-esmodule-bundled",
 					],
 					{ mode: "production", log: ctx.log },
 				),

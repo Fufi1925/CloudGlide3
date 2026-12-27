@@ -6,7 +6,7 @@ import { Store, serveStore } from "./store.ts";
 const args = process.argv.slice(2);
 const N = Number(args[args.indexOf("--n") + 1] || 5);
 process.env.RUNWAY_PORT_BASE ??= "4580";
-const { startHarness, PORT } = await import("../harness/scramjet/index.ts");
+const { startHarness, PORT } = await import("../harness/cloudglide/index.ts");
 await startHarness();
 const store = new Store(
 	path.resolve(import.meta.dirname, "../../bench-data/synth-requests")

@@ -18,7 +18,7 @@ export default definePackage(import.meta.dirname, {
 			run: (ctx) =>
 				runRspack(
 					join(ctx.dir, "../../rspack.config.ts"),
-					["scramjet-bootstrap", "scramjet-bootstrap-static"],
+					["cloudglide-bootstrap", "cloudglide-bootstrap-static"],
 					{ mode: "production", log: ctx.log }
 				),
 		},

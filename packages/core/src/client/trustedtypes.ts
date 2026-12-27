@@ -1,22 +1,22 @@
-import type { ScramjetClient } from "@client/index";
+import type { CloudGlideClient } from "@client/index";
 import { Reflect_apply, String } from "@/shared/snapshot";
 import { policiesFor } from "@client/csp";
 
 type TrustedType = "TrustedHTML" | "TrustedScript" | "TrustedScriptURL";
 
-function required(client: ScramjetClient): boolean {
+function required(client: CloudGlideClient): boolean {
 	return policiesFor(client).some((policy) =>
 		policy.get("require-trusted-types-for")?.includes("'script'")
 	);
 }
 
-export function nodeClient(client: ScramjetClient, node: Node): ScramjetClient {
+export function nodeClient(client: CloudGlideClient, node: Node): CloudGlideClient {
 	const document = new client.native.Node(node).ownerDocument;
 	return client.box.documents.get(document) ?? client;
 }
 
 export function isTrustedScript(
-	client: ScramjetClient,
+	client: CloudGlideClient,
 	value: unknown
 ): boolean {
 	const factory = new client.native.window(client.global).trustedTypes;
@@ -27,7 +27,7 @@ export function isTrustedScript(
 }
 
 export function trustedEvalString(
-	client: ScramjetClient,
+	client: CloudGlideClient,
 	value: unknown
 ): string {
 	// CSP's string-compilation check rejects a policy that changes the source,
@@ -45,7 +45,7 @@ export function trustedEvalString(
 
 /** Validate the original input BEFORE rewriting; callbacks must never see proxy code. */
 export function trustedString(
-	client: ScramjetClient,
+	client: CloudGlideClient,
 	value: unknown,
 	type: TrustedType,
 	sink: string

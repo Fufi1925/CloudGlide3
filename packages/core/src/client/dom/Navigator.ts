@@ -1,7 +1,7 @@
-import { ScramjetClient } from "@client/index";
+import { CloudGlideClient } from "@client/index";
 import { Arguments, Returns } from "@client/webidl";
 
-export default function (client: ScramjetClient) {
+export default function (client: CloudGlideClient) {
 	client.Intercept(class extends Navigator {
 		@Arguments("USVString", "optional BodyInit?")
 		@Returns("boolean")

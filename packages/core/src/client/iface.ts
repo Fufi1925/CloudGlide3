@@ -3,7 +3,7 @@
  */
 import { Object_defineProperty, Symbol_for } from "@/shared/snapshot";
 
-export const IFACE_NAME = Symbol_for("scramjet interface name");
+export const IFACE_NAME = Symbol_for("cloudglide interface name");
 
 export function iface(name: string): any {
 	const base = class {};

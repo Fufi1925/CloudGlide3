@@ -1,6 +1,6 @@
 import { htmlTest } from "../../../testcommon.ts";
 
-// Monitoring / polyfill libraries monkey-patch the very prototypes scramjet
+// Monitoring / polyfill libraries monkey-patch the very prototypes cloudglide
 // intercepts (XHR.open/send, fetch, EventTarget.addEventListener, history,
 // setTimeout, console, Promise). Load the real bundles, then exercise those
 // APIs and check the page still works.

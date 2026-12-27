@@ -71,7 +71,7 @@ export default [
 			addEventListener("message", l1);
 			addEventListener("message", l2);
 			onmessage = (e) => { R.onmsgran = "yes"; };
-			postMessage({ a: 1, $scramjet$data: "x", nested: { $scramjet$origin: "evil" } }, "*");
+			postMessage({ a: 1, $cloudglide$data: "x", nested: { $cloudglide$origin: "evil" } }, "*");
 			setTimeout(() => { removeEventListener("message", l1); removeEventListener("message", l2); onmessage = null; res(); }, 300);
 		});
 		// after dispatch

@@ -29,7 +29,7 @@ async function project() {
 	const program = new Command();
 	program.name("Create Proxy");
 	program.description(
-		"A CLI to easily get started with creating a Scramjet or Ultraviolet Proxy"
+		"A CLI to easily get started with creating a CloudGlide or Ultraviolet Proxy"
 	);
 	program.argument(
 		"[dir]",
@@ -179,7 +179,7 @@ async function project() {
 					"commit",
 					"-m",
 					"Initial Commit from Create Proxy App",
-					'--author="create-proxy-app[bot] <cpa@mercurywork.shop>"',
+					'--author="create-cloudglide-app[bot] <cpa@mercurywork.shop>"',
 				],
 				{ cwd: initial.path }
 			);

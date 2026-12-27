@@ -1,8 +1,8 @@
 /**
  * @fileoverview
- * Scramjet path export for routing functionality
+ * CloudGlide path export for routing functionality
  */
 
-declare const scramjetPath: string;
+declare const cloudglidePath: string;
 
-export { scramjetPath };
+export { cloudglidePath };

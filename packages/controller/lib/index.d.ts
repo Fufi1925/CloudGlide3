@@ -1,6 +1,6 @@
 /**
  * @fileoverview
- * Scramjet path export for routing functionality
+ * CloudGlide path export for routing functionality
  */
 
 declare const controllerPath: string;

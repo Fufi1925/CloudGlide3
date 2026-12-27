@@ -1,4 +1,4 @@
-import { ScramjetClient } from "@client/index";
+import { CloudGlideClient } from "@client/index";
 import {
 	Object_getOwnPropertyDescriptor,
 	Reflect_apply,
@@ -6,7 +6,7 @@ import {
 	Array_includes,
 } from "@/shared/snapshot";
 
-export const enabled = (client: ScramjetClient) =>
+export const enabled = (client: CloudGlideClient) =>
 	client.flagEnabled("captureErrors");
 export function argdbg(arg, recurse = []) {
 	switch (typeof arg) {
@@ -32,15 +32,15 @@ export function argdbg(arg, recurse = []) {
 	}
 }
 
-export default function (client: ScramjetClient, self: GlobalThis) {
+export default function (client: CloudGlideClient, self: GlobalThis) {
 	// taken once, before page code can replace it
-	// eslint-disable-next-line scramjet-core/no-globals
+	// eslint-disable-next-line cloudglide-core/no-globals
 	const warn = console.warn;
-	self.$scramerr = function scramerr(e) {
+	self.$cloudglideerr = function cloudglideerr(e) {
 		warn("CAUGHT ERROR", e);
 	};
 
-	self.$scramdbg = function scramdbg(args, t) {
+	self.$cloudglidedbg = function cloudglidedbg(args, t) {
 		if (args && typeof args === "object" && args.length > 0) argdbg(args);
 		argdbg(t);
 

@@ -55,7 +55,7 @@ type Side = {
 };
 
 /**
- * Runs `fn` in plain Chromium and then through scramjet with the plugin, each
+ * Runs `fn` in plain Chromium and then through cloudglide with the plugin, each
  * with a server and an origin of its own. Both have to come to `expected`.
  */
 function sameAsChromium(
@@ -67,7 +67,7 @@ function sameAsChromium(
 	return playwrightTest({
 		name: `http-cache-plugin-${name}`,
 		fn: async ({ page: harness }) => {
-			for (const side of ["chromium", "scramjet"] as const) {
+			for (const side of ["chromium", "cloudglide"] as const) {
 				const requests: string[] = [];
 				const handle = handler(requests);
 				const server = http.createServer((req, res) => {
@@ -220,9 +220,9 @@ export default [
 		async (frame) => {
 			const page = frame.page();
 			await page.evaluate(() => {
-				const { $scramjet, __runwayScramjetFrame } = window as any;
-				new $scramjet.Plugin("after-cache").tap(
-					__runwayScramjetFrame.hooks.fetch.preresponse,
+				const { $cloudglide, __runwayCloudGlideFrame } = window as any;
+				new $cloudglide.Plugin("after-cache").tap(
+					__runwayCloudGlideFrame.hooks.fetch.preresponse,
 					(_ctx: unknown, { response }: any) => {
 						const { url, rawHeaders } = response;
 						(window as any).passedOn = { url, rawHeaders };
@@ -241,7 +241,7 @@ export default [
 				`raw headers are ${JSON.stringify(rawHeaders)}`
 			);
 			const stored = await page.evaluate(async (url) => {
-				const cache = await caches.open("scramjet-http-cache-v2");
+				const cache = await caches.open("cloudglide-http-cache-v2");
 				const key = "https://sj-cache.invalid/" + encodeURIComponent(url);
 				const hit = await cache.match(key, { ignoreVary: true });
 				return hit && [...hit.headers.keys()];

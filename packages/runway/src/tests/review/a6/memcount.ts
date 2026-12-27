@@ -122,7 +122,7 @@ export default [
 				else await page.waitForTimeout(100);
 			}
 			const r = await frame!.evaluate(() => {
-				const c: any = (window as any)[Symbol.for("scramjet client global")];
+				const c: any = (window as any)[Symbol.for("cloudglide client global")];
 				const out: any = {};
 				if (c.nativeStore) {
 					let d = 0;
@@ -180,11 +180,11 @@ export default [
 			r.innerHTML20k_after220frames_ms = Math.round(t1);
 			r.clientsAfter = await frame!.evaluate(
 				() =>
-					(window as any)[Symbol.for("scramjet client global")].box.clients
+					(window as any)[Symbol.for("cloudglide client global")].box.clients
 						.length
 			);
 			const ev = await frame!.evaluate(() => {
-				const box: any = (window as any)[Symbol.for("scramjet client global")]
+				const box: any = (window as any)[Symbol.for("cloudglide client global")]
 					.box;
 				const k = (o: any) => (o ? Object.keys(o).length : -1);
 				const b = {

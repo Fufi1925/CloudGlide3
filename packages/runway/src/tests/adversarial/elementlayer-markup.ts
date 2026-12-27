@@ -3,7 +3,7 @@ import { basicTest } from "../../testcommon.ts";
 /**
  * `JSON.stringify` with every non-ASCII character escaped. The test page is
  * served without a charset, so a native run decodes raw non-ASCII in the
- * script as windows-1252 while scramjet decodes it as UTF-8 - a difference
+ * script as windows-1252 while cloudglide decodes it as UTF-8 - a difference
  * in document encoding, not in anything under test here.
  */
 const asciiJSON = (value: unknown) =>
@@ -27,9 +27,9 @@ const asciiJSON = (value: unknown) =>
 //
 // Two kinds of test:
 //
-//   - differential: the snippet runs in bare Chromium and through scramjet at
+//   - differential: the snippet runs in bare Chromium and through cloudglide at
 //     the same URL, and `assertConsistent` fails if the JSON differs
-//   - escapes (scramjet only): each payload is one the browser *does* run
+//   - escapes (cloudglide only): each payload is one the browser *does* run
 //     natively. Rewritten, `checkglobal(top)` sees the wrapped top; landed
 //     raw, it sees the real one and fails
 
@@ -117,7 +117,7 @@ function escapeTest(name: string, js: string) {
 		name: `elmarkup-escape-${name}`,
 		js,
 		autoPass: false,
-		scramjetOnly: true,
+		cloudglideOnly: true,
 	});
 }
 
@@ -310,11 +310,11 @@ const CORPUS: [string, string][] = [
 		"link-preload",
 		`<link rel="preload" as="image" imagesrcset="/a.png 1x, /b.png 2x" imagesizes="50vw" href="/c.png"><link rel="icon" href="/fav.ico"><link rel="modulepreload" href="/m.js">`,
 	],
-	// the proxy stores its bookkeeping in scramjet-attr-* attributes; one the
+	// the proxy stores its bookkeeping in cloudglide-attr-* attributes; one the
 	// page wrote itself is not bookkeeping and must come back as written
 	[
-		"page-authored-scramjet-attr",
-		`<div data-href="/x" scramjet-attr-href="/spoof" href="/real"></div><a scramjet-attr-href="/mirror">m</a><script scramjet-attr-script-source-src="Zm9v">bar</script>`,
+		"page-authored-cloudglide-attr",
+		`<div data-href="/x" cloudglide-attr-href="/spoof" href="/real"></div><a cloudglide-attr-href="/mirror">m</a><script cloudglide-attr-script-source-src="Zm9v">bar</script>`,
 	],
 ];
 

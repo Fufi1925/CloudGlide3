@@ -15,11 +15,11 @@ mod test_runner;
 
 #[derive(Parser)]
 pub struct RewriterOptions {
-	#[clap(long, default_value = "/scrammedjet/")]
+	#[clap(long, default_value = "/cloudglide/")]
 	prefix: String,
 	#[clap(long, default_value = "$wrap")]
 	wrapfn: String,
-	#[clap(long, default_value = "$sj_")]
+	#[clap(long, default_value = "$cg_")]
 	wrappropertybase: String,
 	#[clap(long, default_value = "$prop")]
 	wrappropertyfn: String,

@@ -45,7 +45,7 @@ const perfTests = [100, 1000, 3000]
 				"/m.js": "export default 1;",
 			},
 			{
-				scramjetOnly: true,
+				cloudglideOnly: true,
 			}
 		),
 	])
@@ -57,7 +57,7 @@ const perfTests = [100, 1000, 3000]
 				"/m.js": "export default 1;",
 			},
 			{
-				scramjetOnly: true,
+				cloudglideOnly: true,
 			}
 		),
 	]);
@@ -84,7 +84,7 @@ perfTests.push(
 			"/m.js": "export default 1;",
 		},
 		{
-			scramjetOnly: true,
+			cloudglideOnly: true,
 		}
 	)
 );

@@ -201,7 +201,7 @@ where
 				AssignmentTargetProperty::AssignmentTargetPropertyIdentifier(p) => {
 					// { location } = self;
 					// correct thing to do here is to change it into an AsignmentTargetPropertyProperty
-					// { $sj_location: location } = self;
+					// { $cg_location: location } = self;
 					if UNSAFE_GLOBALS.contains(&p.binding.name.to_string().as_str()) {
     					let mut tempvar = false;
 						if p.binding.name == "location" {
@@ -247,7 +247,7 @@ where
 						}
 
 						// this is really annoying, we have to list out all the things that *aren't* expressions, you can't just check if it is one
-						// otherwise { 0:location } rewrites to { scramjet$prop(0):location } which is obviously invalid syntax
+						// otherwise { 0:location } rewrites to { cloudglide$prop(0):location } which is obviously invalid syntax
 						PropertyKey::NumericLiteral(_) | PropertyKey::RegExpLiteral(_) | PropertyKey::BigIntLiteral(_) | PropertyKey::PrivateIdentifier(_) => {}
 
 						_ => {
@@ -503,8 +503,8 @@ where
 		let declare_local_location: bool;
 		if let ForStatementLeft::VariableDeclaration(v) = &left {
 			self.handle_var_declarator(&v, &mut restids, &mut location_assigned);
-			// var { location } = ... is special because it will rewrite both the member access to $sj_location
-			// and the actual name of the variable to $scramjet$temploc so we can set it back later
+			// var { location } = ... is special because it will rewrite both the member access to $cg_location
+			// and the actual name of the variable to $cloudglide$temploc so we can set it back later
 			// but this means that the variable location never actually gets assigned
 			// so if it was actually meant to be a local, it won't exist in scope
 			// we flag this here so it will be appended tos the variable declarations in cleanup
@@ -835,7 +835,7 @@ where
 		{
 			let start = h.body.span.start + 1;
 			self.jschanges
-				.add(rewrite!(Span::new(start, start), ScramErr { ident }));
+				.add(rewrite!(Span::new(start, start), CloudGlideErr { ident }));
 		}
 
 		if !self.flags.destructure_rewrites {

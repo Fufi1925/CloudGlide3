@@ -1,4 +1,4 @@
-import type { Controller } from "@mercuryworkshop/scramjet-controller";
+import type { Controller } from "@cloudglide3/cloudglide-controller";
 declare global {
 	function initBootstrap(): Promise<Controller>;
 }

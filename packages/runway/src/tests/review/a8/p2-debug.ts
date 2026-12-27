@@ -13,7 +13,7 @@ export default [
 				});
 				if (req.url!.startsWith("/child"))
 					res.end(
-						`<!DOCTYPE html><body>child<script>window.__child = location.href; window.__sjc = typeof $scramjet$wrap; window.__cookie = (document.cookie = "a=1", document.cookie);</script><a id=l href="/x">x</a></body>`
+						`<!DOCTYPE html><body>child<script>window.__child = location.href; window.__cgc = typeof $cloudglide$wrap; window.__cookie = (document.cookie = "a=1", document.cookie);</script><a id=l href="/x">x</a></body>`
 					);
 				else if (req.url === "/data.txt") res.end("data");
 				else
@@ -23,7 +23,7 @@ const f = document.createElement("iframe"); f.src = "/child.html"; document.body
 ${"TOUCH"}
 f.onload = async () => {
   const w = f.contentWindow; const r = {};
-  try { r.child = w.__child; r.sjc = w.__sjc; r.loc = w.location.href; r.link = w.document.getElementById("l").href; r.fetch = await w.fetch("/data.txt").then(x => x.text()).catch(e => "ERR " + e.message); r.cookie = w.__cookie; } catch (e) { r.err = String(e); }
+  try { r.child = w.__child; r.sjc = w.__cgc; r.loc = w.location.href; r.link = w.document.getElementById("l").href; r.fetch = await w.fetch("/data.txt").then(x => x.text()).catch(e => "ERR " + e.message); r.cookie = w.__cookie; } catch (e) { r.err = String(e); }
   document.body.setAttribute("data-result", JSON.stringify(r));
 };
 </script></body>`.replace(

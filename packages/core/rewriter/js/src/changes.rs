@@ -81,8 +81,8 @@ pub enum JsChangeType<'alloc: 'data, 'data> {
 		location_assigned: bool,
 	},
 
-	/// insert `$scramerr(ident);`
-	ScramErrFn {
+	/// insert `$cloudglideerr(ident);`
+	CloudGlideErrFn {
 		ident: Atom<'data>,
 	},
 	/// insert `eval(${cfg.rewritefn}(`
@@ -91,14 +91,14 @@ pub enum JsChangeType<'alloc: 'data, 'data> {
 	ShorthandObj {
 		ident: Atom<'data>,
 	},
-	/// insert scramtag
+	/// insert cloudtag
 	SourceTag,
 
 	/// replace span with `${cfg.importfn}`
 	ImportFn,
 	/// replace span with `${cfg.metafn}("${cfg.base}")`
 	MetaFn,
-	/// replace span with `((t)=>$scramjet$tryset(${name},"${op}",t)||(${name}${op}t))(`
+	/// replace span with `((t)=>$cloudglide$tryset(${name},"${op}",t)||(${name}${op}t))(`
 	AssignmentLeft {
 		name: Atom<'data>,
 		op: AssignmentOperator,
@@ -301,13 +301,13 @@ impl<'alloc: 'data, 'data> Transform<'data> for JsChange<'alloc, 'data> {
 					LL::insert(transforms![",", &cfg.tempunusedid, "=(", &steps, "0)"])
 				}
 			}
-			Ty::ScramErrFn { ident } => LL::insert(transforms!["$scramerr(", ident, ");"]),
+			Ty::CloudGlideErrFn { ident } => LL::insert(transforms!["$cloudglideerr(", ident, ");"]),
 			Ty::EvalRewriteFn => LL::insert(transforms![&cfg.rewritefn, "("]),
 			Ty::ShorthandObj { ident } => {
 				LL::insert(transforms![":", &cfg.wrapfn, "(", ident, ")"])
 			}
 			Ty::SourceTag => LL::insert(transforms![
-				"/*scramtag ",
+				"/*cloudtag ",
 				self.span.start.wrapping_add_signed(offset),
 				" ",
 				&flags.sourcetag,
@@ -455,8 +455,8 @@ impl Ord for JsChange<'_, '_> {
 				(_, Ty::Semicolon) => Ordering::Greater,
 				(Ty::CleanFunction { .. }, _) => Ordering::Less,
 				(_, Ty::CleanFunction { .. }) => Ordering::Greater,
-				(Ty::ScramErrFn { .. }, _) => Ordering::Less,
-				(_, Ty::ScramErrFn { .. }) => Ordering::Greater,
+				(Ty::CloudGlideErrFn { .. }, _) => Ordering::Less,
+				(_, Ty::CloudGlideErrFn { .. }) => Ordering::Greater,
 				(Ty::WrapFnRight { .. }, _) => Ordering::Less,
 				(_, Ty::WrapFnRight { .. }) => Ordering::Greater,
 				// an insert at this position has to land before a replace that

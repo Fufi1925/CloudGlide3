@@ -10,11 +10,11 @@
  * https://html.spec.whatwg.org/multipage/iframe-embed-object.html
  */
 
-import { ScramjetClient } from "@client/index";
+import { CloudGlideClient } from "@client/index";
 import { Arguments, Returns, Type } from "@client/webidl";
-import { SCRAMJETCLIENT } from "@/symbols";
+import { CLOUDGLIDECLIENT } from "@/symbols";
 
-export default function (client: ScramjetClient, self: Self) {
+export default function (client: CloudGlideClient, self: Self) {
 	/**
 	 * The child's window, hooked on the way out.
 	 *
@@ -26,7 +26,7 @@ export default function (client: ScramjetClient, self: Self) {
 		if (!realwin) return realwin;
 
 		try {
-			if (!(SCRAMJETCLIENT in realwin)) {
+			if (!(CLOUDGLIDECLIENT in realwin)) {
 				client.init.hookSubcontext(realwin as Self, frame as HTMLIFrameElement);
 			}
 		} catch {

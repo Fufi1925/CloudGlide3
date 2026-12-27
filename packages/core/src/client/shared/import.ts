@@ -1,4 +1,4 @@
-import { ScramjetClient } from "@client/index";
+import { CloudGlideClient } from "@client/index";
 import {
 	type ImportMapState,
 	type ModuleResolution,
@@ -42,7 +42,7 @@ function readImportOptions(options: any): { init: any; refused: boolean } {
 	return { init: { with: copy }, refused };
 }
 
-export default function (client: ScramjetClient, self: Self) {
+export default function (client: CloudGlideClient, self: Self) {
 	const NativeFunction = new client.native.window(self).Function;
 	let boundimport: (url: string, options?: any) => Promise<any>;
 	try {
@@ -65,7 +65,7 @@ export default function (client: ScramjetClient, self: Self) {
 	 *
 	 * Resolved here rather than left to the browser, because the browser
 	 * resolves an `import()` against the *calling script's* URL - and every
-	 * dynamic import is called from `boundimport`, a function of scramjet's own,
+	 * dynamic import is called from `boundimport`, a function of cloudglide's own,
 	 * whose URL no scope the page wrote will ever match.
 	 *
 	 * Null in a worker, which has no import maps, and in a document with none.

@@ -1,11 +1,11 @@
 /**
  * The attribute layer.
  *
- * Scramjet rewrites content attributes: `src` on an image is a proxy URL in the
+ * CloudGlide rewrites content attributes: `src` on an image is a proxy URL in the
  * live DOM, `nonce` is gone entirely, `style` has been through the CSS
  * rewriter. None of that may be visible to the page, so every rewritten
  * attribute is *mirrored* - the value the page wrote is kept alongside it in
- * `scramjet-attr-<name>`, and every read answers out of the mirror.
+ * `cloudglide-attr-<name>`, and every read answers out of the mirror.
  *
  * The rules are the same ones the HTML rewriter applies while parsing
  * (`shared/htmlRules.ts`, plus the event handler attributes), so an attribute
@@ -17,18 +17,18 @@
  * {@link AttributeLayer} - `dom/element.ts`'s `Element` members, `dom/attr.ts`
  * for `Attr` and `NamedNodeMap`, `dom/reflect.ts` for the reflected IDL
  * attributes, and the text layer for a script's source. Nothing reads
- * `scramjet-attr-` by hand.
+ * `cloudglide-attr-` by hand.
  *
  * Known hole: a MutationObserver sees the document, not this layer. One
  * `setAttribute("src", ...)` is two records - the mirror's, under its
- * `scramjet-attr-` name, and the real attribute's - with rewritten values in
+ * `cloudglide-attr-` name, and the real attribute's - with rewritten values in
  * `oldValue`, and a stripped attribute's change shows up under the mirror's
  * name alone. Hiding them means wrapping every observer's callback and
  * `takeRecords` to filter and rename records, and to recover old values the
  * document never held.
  */
 
-import type { ScramjetClient } from "@client/index";
+import type { CloudGlideClient } from "@client/index";
 import { applyHtmlRule, htmlRules } from "@/shared/htmlRules";
 import {
 	SCRIPT_SOURCE_ATTRIBUTE,
@@ -53,15 +53,15 @@ import {
 } from "@/shared/snapshot";
 
 /**
- * The prefix on every attribute scramjet keeps for itself.
+ * The prefix on every attribute cloudglide keeps for itself.
  *
  * Matched without the trailing dash when *hiding*, case-insensitively, so
  * nothing under the name can be read or written by a page however it spells
  * it. A trailing dash is required when computing a mirror, and that is the
  * only form we ever write.
  */
-const INTERNAL_PREFIX = "scramjet-attr";
-const MIRROR_PREFIX = "scramjet-attr-";
+const INTERNAL_PREFIX = "cloudglide-attr";
+const MIRROR_PREFIX = "cloudglide-attr-";
 
 /**
  * Where a script element's original source is kept, in base64. The name is the
@@ -118,7 +118,7 @@ export function nullNamespace(namespace: string | null): string | null {
 	return namespace === "" ? null : namespace;
 }
 
-/** Whether `qualifiedName` names an attribute of scramjet's own. */
+/** Whether `qualifiedName` names an attribute of cloudglide's own. */
 export function isInternalAttribute(qualifiedName: string): boolean {
 	return String_startsWith(String_toLowerCase(qualifiedName), INTERNAL_PREFIX);
 }
@@ -129,7 +129,7 @@ export function mirrorAttributeName(qualifiedName: string): string {
 }
 
 /**
- * The attribute `internalName` mirrors: `"scramjet-attr-src"` -> `"src"`.
+ * The attribute `internalName` mirrors: `"cloudglide-attr-src"` -> `"src"`.
  *
  * `""` for an internal attribute that mirrors nothing, and null for a name that
  * is not internal at all. The three cases are distinct - a caller walking the
@@ -238,7 +238,7 @@ export class AttributeLayer {
 		has(element: Element, name: string): boolean;
 	};
 
-	constructor(private readonly client: ScramjetClient) {
+	constructor(private readonly client: CloudGlideClient) {
 		this.raw = {
 			get: (element, name) =>
 				new client.native.Element(element).getAttribute(name),
@@ -362,7 +362,7 @@ export class AttributeLayer {
 	}
 
 	/**
-	 * The attribute change steps scramjet keeps for itself, run after every
+	 * The attribute change steps cloudglide keeps for itself, run after every
 	 * write or removal that did not go through {@link set} or {@link remove}
 	 * (both of which run it themselves). `value` is the page's value, or null
 	 * for a removal.
@@ -601,7 +601,7 @@ export class AttributeLayer {
 			if (observed === undefined || observed === null) return;
 			// the page's own iterable, so its own iteration protocol is the one
 			// the browser would run too, when `define()` converts it
-			// eslint-disable-next-line scramjet-core/no-unsafe-iteration
+			// eslint-disable-next-line cloudglide-core/no-unsafe-iteration
 			for (const entry of observed as Iterable<unknown>) {
 				if (String(entry) === name) listed = true;
 			}

@@ -9,7 +9,7 @@ import {
 	unrewriteBlob,
 	URLMeta,
 } from "@rewriters/url";
-import { ScramjetContext } from "@/shared";
+import { CloudGlideContext } from "@/shared";
 import { parseDeclarativeRefresh } from "./refresh";
 import { rewriteAllow } from "./allow";
 import {
@@ -104,7 +104,7 @@ type HtmlRule = {
 	unfetched?: (value: string) => boolean;
 	fn: (
 		value: string,
-		context: ScramjetContext,
+		context: CloudGlideContext,
 		meta: URLMeta,
 		getAttr: (name: string) => string | null
 	) => string | null;
@@ -114,7 +114,7 @@ type HtmlRule = {
 export function applyHtmlRule(
 	rule: HtmlRule,
 	value: string,
-	context: ScramjetContext,
+	context: CloudGlideContext,
 	meta: URLMeta,
 	getAttr: (name: string) => string | null
 ): string | null {
@@ -182,7 +182,7 @@ export const htmlRules: HtmlRule[] = [
 		// base URL - never against the document base URL it is itself setting.
 		//
 		// It is rewritten because the browser resolves against it too, for
-		// everything scramjet leaves relative - fragment-only hyperlinks above
+		// everything cloudglide leaves relative - fragment-only hyperlinks above
 		// all. Left pointing at the site, `#x` would resolve to the site's real
 		// URL and navigate out of the proxy. A base that names the document
 		// itself is its real URL, so that `#x` resolved against it is still in

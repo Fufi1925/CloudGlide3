@@ -4,7 +4,7 @@ export default [
 	basicTest({
 		name: "rv1-union-node-from-unhooked-frame",
 		js: `
-			// a Node from a realm scramjet hasn't hooked yet (reached via window[0] /
+			// a Node from a realm cloudglide hasn't hooked yet (reached via window[0] /
 			// frames[0] / event.source) fails box.instanceof, so the (Node or DOMString)
 			// union stringifies it into a text node
 			const f = document.createElement("iframe");

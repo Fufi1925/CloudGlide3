@@ -4,7 +4,7 @@ import {
 	rewriteHtml,
 } from "@rewriters/html";
 import { rewriteBlob } from "@rewriters/url";
-import { ScramjetClient } from "@client/index";
+import { CloudGlideClient } from "@client/index";
 import {
 	Array_join,
 	String,
@@ -13,12 +13,12 @@ import {
 	String_toLowerCase,
 	_URL,
 } from "@/shared/snapshot";
-import { SCRAMJETCLIENT } from "@/symbols";
+import { CLOUDGLIDECLIENT } from "@/symbols";
 import { openWindowSteps } from "@client/helpers";
 import { Arguments, Returns, Type } from "@client/webidl";
 import { rewriteAttributeSelectors } from "@client/selectors";
 
-export default function (client: ScramjetClient, self: Self) {
+export default function (client: CloudGlideClient, self: Self) {
 	const nativeGlobal = new client.native.window(self);
 
 	function resetDocumentWriter(document: Document) {
@@ -253,7 +253,7 @@ export default function (client: ScramjetClient, self: Self) {
 
 			// the proxy worked it out when it served the document, and the
 			// document may be another frame's
-			const owner: ScramjetClient | undefined = (view as any)[SCRAMJETCLIENT];
+			const owner: CloudGlideClient | undefined = (view as any)[CLOUDGLIDECLIENT];
 			const served = (owner ?? client).documentReferrer;
 			if (served !== undefined) return served;
 

@@ -623,7 +623,7 @@ export default [
 		await expectRef(fromShort, longB, "made at a short URL, sent from a long one");
 		await expectRef(nocors, longB, "a no-cors Request made at one long URL, sent from another");
 		const leaked = await (await fetch("/seen" + qs({ id: fromLong }), { cache: "no-store" })).json();
-		assertEqual(leaked.scramjetHeaders.join(), "", "no header of the proxy's reaches the site");
+		assertEqual(leaked.cloudglideHeaders.join(), "", "no header of the proxy's reaches the site");
 		history.replaceState(null, "", PAGE);
 		await fetch(backReq);
 		await expectRef(back, PAGE, "made at a long URL, sent from a short one");
@@ -649,7 +649,7 @@ export default [
 		js: `
 		const id = uid("forged");
 		await fetch(rurl(MAIN, id), {
-			headers: { "x-scramjet-referrer-fallback": "https://foreign.example/secret" },
+			headers: { "x-cloudglide-referrer-fallback": "https://foreign.example/secret" },
 			referrerPolicy: "origin",
 		});
 		await expectRef(id, MAIN + "/", "a page-written fallback header");

@@ -1,8 +1,8 @@
 /**
- * Version information for the current Scramjet build.
+ * Version information for the current CloudGlide build.
  * Contains both the semantic version string and the git commit hash for build identification.
  */
-export interface ScramjetVersionInfo {
+export interface CloudGlideVersionInfo {
 	/** The semantic version */
 	version: string;
 	/** The git commit hash that this build was created from */
@@ -12,7 +12,7 @@ export interface ScramjetVersionInfo {
 }
 
 /**
- * Scramjet Feature Flags, configured at build time
+ * CloudGlide Feature Flags, configured at build time
  */
 /**
  * How a stack frame is traced back to the script that owns it, which is what
@@ -38,7 +38,7 @@ export interface ScramjetVersionInfo {
  */
 export type IncumbencyMode = "pst" | "stamp" | "lazystamp" | "none";
 
-export type ScramjetFlags = {
+export type CloudGlideFlags = {
 	syncxhr: boolean;
 	disableComputedWrap: boolean;
 	rewriterLogs: boolean;
@@ -53,7 +53,7 @@ export type ScramjetFlags = {
 	encapsulateWorkers: boolean;
 };
 
-export interface ScramjetConfig {
+export interface CloudGlideConfig {
 	globals: {
 		wrapfn: string;
 		wrappropertybase: string;
@@ -72,18 +72,18 @@ export interface ScramjetConfig {
 		tempcalleeid: string;
 		tempunusedid: string;
 	};
-	flags: ScramjetFlags;
+	flags: CloudGlideFlags;
 	maskedfiles: string[];
 }
 
 /**
- * The config for Scramjet initialization.
+ * The config for CloudGlide initialization.
  */
-export interface ScramjetInitConfig extends Omit<
-	ScramjetConfig,
+export interface CloudGlideInitConfig extends Omit<
+	CloudGlideConfig,
 	"codec" | "flags"
 > {
-	flags: Partial<ScramjetFlags>;
+	flags: Partial<CloudGlideFlags>;
 	codec: {
 		encode: (url: string) => string;
 		decode: (url: string) => string;

@@ -309,7 +309,7 @@ export default [
 						name: e.name,
 						ctor: e.constructor && e.constructor.name,
 						isTypeError: e instanceof TypeError,
-						mentionsProxy: /~\\/sj\\/|scramjet/i.test(String(e.message)),
+						mentionsProxy: /~\\/sj\\/|cloudglide/i.test(String(e.message)),
 					};
 				}
 			}
@@ -327,20 +327,20 @@ export default [
 			let stack = null;
 			h.forEach(() => { if (stack === null) stack = new Error().stack || ""; });
 			assert(stack !== null, "forEach ran the callback");
-			assert(!/scramjet/i.test(stack), "no proxy frames in a forEach callback stack:\\n" + stack);
-			assert(!stack.includes("/~/sj/"), "no proxy URL in the stack:\\n" + stack);
+			assert(!/cloudglide/i.test(stack), "no proxy frames in a forEach callback stack:\\n" + stack);
+			assert(!stack.includes("/~/cg/"), "no proxy URL in the stack:\\n" + stack);
 
 			let promiseStack = null;
 			await caches.open("native-stack").then(() => { promiseStack = new Error().stack || ""; });
 			await caches.delete("native-stack");
-			assert(!/scramjet/i.test(promiseStack), "no proxy frames in a promise continuation:\\n" + promiseStack);
+			assert(!/cloudglide/i.test(promiseStack), "no proxy frames in a promise continuation:\\n" + promiseStack);
 		`,
 	}),
 
 	// Nothing on these prototypes may be an own property of the global, and no
-	// scramjet-shaped name may be reachable from the interfaces we touch.
+	// cloudglide-shaped name may be reachable from the interfaces we touch.
 	basicTest({
-		name: "native-no-scramjet-shaped-names",
+		name: "native-no-cloudglide-shaped-names",
 		js: `
 			const suspicious = [];
 			for (const n of ["Headers", "Request", "Response", "Cache", "CacheStorage"]) {
@@ -350,12 +350,12 @@ export default [
 					...Object.getOwnPropertyNames(self[n].prototype),
 				];
 				for (const k of names) {
-					if (/scramjet|\\$scramjet|__sj/i.test(k)) suspicious.push(n + "." + k);
+					if (/cloudglide|\\$cloudglide|__cg/i.test(k)) suspicious.push(n + "." + k);
 				}
 			}
 			assertEqual(suspicious.length, 0, "proxy-shaped members exposed: " + suspicious.join(", "));
 
-			const globals = Object.getOwnPropertyNames(self).filter((k) => /scramjet/i.test(k));
+			const globals = Object.getOwnPropertyNames(self).filter((k) => /cloudglide/i.test(k));
 			assertEqual(globals.length, 0, "proxy-shaped globals exposed: " + globals.join(", "));
 		`,
 	}),

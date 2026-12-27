@@ -12,7 +12,7 @@ function bySite(file: string) {
 	const out = new Map<string, number>();
 	for (let i = 0; i < p.samples.length; i++) {
 		const url: string = byId.get(p.samples[i]).callFrame.url || "";
-		if (!url || (url.includes("localhost:458") && !url.includes("/~/sj/")))
+		if (!url || (url.includes("localhost:458") && !url.includes("/~/cg/")))
 			continue;
 		if (url.startsWith("wasm") || url.startsWith("data:")) continue;
 		const k = norm(url);

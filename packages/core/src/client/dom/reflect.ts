@@ -22,7 +22,7 @@
  * there is - `img.src` is the first thing a fingerprint reads.
  */
 
-import { ScramjetClient } from "@client/index";
+import { CloudGlideClient } from "@client/index";
 import { Arguments, Returns, Type, idlUSVString } from "@client/webidl";
 import { frozenBaseUrl } from "@rewriters/url";
 import { XLINK_NAMESPACE } from "@client/attributes";
@@ -35,7 +35,7 @@ import {
 	drain,
 } from "@/shared/snapshot";
 
-export default function (client: ScramjetClient, self: Self) {
+export default function (client: CloudGlideClient, self: Self) {
 	const attrs = client.attributes;
 
 	const DOCUMENT_NODE = 9;
@@ -118,8 +118,8 @@ export default function (client: ScramjetClient, self: Self) {
 	 * The document base URL of `node`'s document, as the site's.
 	 *
 	 * The browser has already resolved the whole chain, so `baseURI` answers
-	 * this for free in the two cases that are not scramjet's business: a
-	 * `base` element with an absolute href, which scramjet leaves alone and
+	 * this for free in the two cases that are not cloudglide's business: a
+	 * `base` element with an absolute href, which cloudglide leaves alone and
 	 * which is therefore already the site's, and anything off the proxy's
 	 * origin altogether. And when the native base *is* the document's own URL,
 	 * no base element is in effect and un-rewriting it is the whole answer -
@@ -128,7 +128,7 @@ export default function (client: ScramjetClient, self: Self) {
 	 * Anything else on the proxy's origin means a *relative* base href. The
 	 * browser resolved it against the document's real URL, the proxy's, and the
 	 * result may well still start with the prefix - `static/` resolved against
-	 * `/~/sj/<encoded url>` is `/~/sj/static/` - while un-rewriting to nothing
+	 * `/~/cg/<encoded url>` is `/~/cg/static/` - while un-rewriting to nothing
 	 * the site ever had. That is the case resolved by hand, from the base
 	 * element and the site's own URL.
 	 */
@@ -1503,7 +1503,7 @@ export default function (client: ScramjetClient, self: Self) {
 				// [SameObject], so one recording answers for every later read.
 				// the element is only ever stored, never read through, which is
 				// what the rule below is there to stop
-				// eslint-disable-next-line scramjet-core/no-poisoned-ctx-value
+				// eslint-disable-next-line cloudglide-core/no-poisoned-ctx-value
 				if (animated) client.box.svgHrefs.set(animated, ctx.this);
 
 				return animated;

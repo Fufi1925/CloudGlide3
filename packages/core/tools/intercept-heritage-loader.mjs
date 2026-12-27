@@ -1,6 +1,6 @@
 /**
  * Rewrites the heritage of every `client.Intercept(class extends X { ... })`
- * in `src/client/**` to `class extends $sjIface("X")`, so evaluating the class
+ * in `src/client/**` to `class extends $cgIface("X")`, so evaluating the class
  * reads no global. See `src/client/iface.ts` for why.
  *
  * Runs on the TypeScript source, before swc: the 2022-03 decorator lowering
@@ -19,7 +19,7 @@ import { sep } from "node:path";
 import ts from "typescript";
 
 const CLIENT_DIR = `${sep}packages${sep}core${sep}src${sep}client${sep}`;
-const HELPER = "$sjIface";
+const HELPER = "$cgIface";
 
 export default function interceptHeritageLoader(source) {
 	const file = this.resourcePath;

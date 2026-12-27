@@ -1,7 +1,7 @@
 import { serverTest } from "../../testcommon.ts";
 
 // A document is rewritten as it streams in and copied through as written
-// wherever nothing changes, so wherever scramjet's parser reads markup
+// wherever nothing changes, so wherever cloudglide's parser reads markup
 // differently from the browser's, a URL can reach the browser unrewritten.
 // Each test serves one document to an iframe, in chunks it picks, and the
 // parent compares with bare Chrome: which resources the server saw, how

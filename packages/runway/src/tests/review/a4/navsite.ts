@@ -54,7 +54,7 @@ export default [
 			await input.waitFor({
 				timeout: 20000,
 			});
-			await input.fill("scramjet proxy");
+			await input.fill("cloudglide proxy");
 			await input.press("Enter");
 			try {
 				await frame.locator(".result__a, .result").first().waitFor({

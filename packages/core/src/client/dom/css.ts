@@ -1,5 +1,5 @@
 import { cssMayHoldUrl, rewriteCss, unrewriteCss } from "@rewriters/css";
-import { ScramjetClient } from "@client/index";
+import { CloudGlideClient } from "@client/index";
 import {
 	Object_getOwnPropertyDescriptor,
 	Object_getOwnPropertyNames,
@@ -16,7 +16,7 @@ import {
 import { Arguments, Returns, Type, idlDOMString } from "@client/webidl";
 import { mirrorAttributeName } from "@client/attributes";
 
-export default function (client: ScramjetClient, self: Self) {
+export default function (client: CloudGlideClient, self: Self) {
 	const rewrite = (css: string) => rewriteCss(css, client.context, client.meta);
 	const unrewrite = (css: string) => unrewriteCss(css, client.context);
 	const attrs = client.attributes;
@@ -478,7 +478,7 @@ export default function (client: ScramjetClient, self: Self) {
 	if ("CSSMarginRule" in self) {
 		client.Intercept(class extends CSSMarginRule {
 			@Type("CSSMarginDescriptors")
-			// eslint-disable-next-line scramjet-core/intercept-brand-check -- reads super.style on every path; CSSMarginRule is missing from lib.dom
+			// eslint-disable-next-line cloudglide-core/intercept-brand-check -- reads super.style on every path; CSSMarginRule is missing from lib.dom
 			get style(): CSSStyleDeclaration {
 				return inlineStyle("CSSMarginDescriptors", super.style);
 			}
@@ -511,7 +511,7 @@ export default function (client: ScramjetClient, self: Self) {
 	if ("CSSPositionTryRule" in self) {
 		client.Intercept(class extends CSSPositionTryRule {
 			@Type("CSSPositionTryDescriptors")
-			// eslint-disable-next-line scramjet-core/intercept-brand-check -- reads super.style on every path; CSSPositionTryRule is missing from lib.dom
+			// eslint-disable-next-line cloudglide-core/intercept-brand-check -- reads super.style on every path; CSSPositionTryRule is missing from lib.dom
 			get style(): CSSStyleDeclaration {
 				return inlineStyle("CSSPositionTryDescriptors", super.style);
 			}

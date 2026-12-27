@@ -36,7 +36,7 @@ const EXPECTED = ["/r/style", "/r/img", "/r/srcset", "/r/script"];
 
 export default [
 	serverTest({
-		scramjetOnly: true,
+		cloudglideOnly: true,
 		name: "streaming-html-split-everywhere",
 		start: async (server, port, { pass, fail }) => {
 			const seen = new Set<string>();
@@ -78,7 +78,7 @@ export default [
 	}),
 	serverTest({
 		// the rest of the document waits for a resource its start asks for
-		scramjetOnly: true,
+		cloudglideOnly: true,
 		name: "streaming-html-start-before-end",
 		start: async (server, _port, { pass, fail }) => {
 			let finish: (() => void) | null = null;
@@ -110,8 +110,8 @@ export default [
 			try {
 				await page.evaluate(() => {
 					const w = window as any;
-					const plugin = new w.$scramjet.Plugin("early-failure");
-					const { hooks } = w.__runwayScramjetFrame;
+					const plugin = new w.$cloudglide.Plugin("early-failure");
+					const { hooks } = w.__runwayCloudGlideFrame;
 					plugin.tap(
 						hooks.fetch.preresponse,
 						(_context: unknown, props: any) => {

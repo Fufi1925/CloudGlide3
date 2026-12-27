@@ -118,11 +118,11 @@ window.__ready = true;</script>`;
 				await gc(page);
 				const sjAlive = await inReadyFrame(page, alive);
 				console.log(
-					`[pr156-retain-${kind}] bare alive=${bareAlive} scramjet alive=${sjAlive}`
+					`[pr156-retain-${kind}] bare alive=${bareAlive} cloudglide alive=${sjAlive}`
 				);
 				if (sjAlive !== bareAlive)
 					throw new Error(
-						`scramjet keeps ${sjAlive} objects alive, bare ${bareAlive}`
+						`cloudglide keeps ${sjAlive} objects alive, bare ${bareAlive}`
 					);
 			});
 		},
@@ -130,7 +130,7 @@ window.__ready = true;</script>`;
 );
 
 // --- the deferral itself: a document's top-level scripts are still pending
-// after load (not hashed), and nothing else is. Scramjet-only: it reads the
+// after load (not hashed), and nothing else is. CloudGlide-only: it reads the
 // client's box
 const DEFER_HTML = `<!doctype html><body>
 <script>window.a = 1;</script>
@@ -160,7 +160,7 @@ const deferral = playwrightTest({
 			const got = await inReadyFrame(
 				page,
 				`(() => {
-					const c = document[Symbol.for(${JSON.stringify("scramjet client global")})];
+					const c = document[Symbol.for(${JSON.stringify("cloudglide client global")})];
 					const box = c.box;
 					const pending = Object.keys(box.scriptpending).map((k) => k.split("/").pop() + ":" + box.scriptpending[k].length);
 					return JSON.stringify({ pending, hashed: Object.keys(box.scripthashes).length });

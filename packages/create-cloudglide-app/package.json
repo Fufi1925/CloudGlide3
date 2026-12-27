@@ -1,17 +1,17 @@
 {
-	"name": "create-proxy-app",
+	"name": "create-cloudglide-app",
 	"version": "0.0.4",
-	"description": "Scaffold a Scramjet or Ultraviolet proxy app",
+	"description": "Scaffold a CloudGlide or Ultraviolet proxy app",
 	"type": "module",
 	"packageManager": "pnpm@10.12.1",
 	"license": "AGPL-3.0-only",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/MercuryWorkshop/scramjet.git",
-		"directory": "packages/create-proxy-app"
+		"url": "git+https://github.com/Fufi1925/CloudGlide3.git",
+		"directory": "packages/create-cloudglide-app"
 	},
 	"bin": {
-		"create-proxy-app": "./dist/index.js"
+		"create-cloudglide-app": "./dist/index.js"
 	},
 	"files": [
 		"dist"

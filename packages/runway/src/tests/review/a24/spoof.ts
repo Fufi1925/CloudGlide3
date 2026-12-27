@@ -17,8 +17,8 @@ export default [
 		async start(server) {
 			server.on("request", (req, res) => {
 				if (req.url === "/h") {
-					res.setHeader("X-Scramjet-Content-Type", "text/html");
-					res.setHeader("X-Scramjet-Trace", "abc");
+					res.setHeader("X-CloudGlide-Content-Type", "text/html");
+					res.setHeader("X-CloudGlide-Trace", "abc");
 					res.setHeader("Content-Type", "text/plain");
 					res.end("x");
 					return;

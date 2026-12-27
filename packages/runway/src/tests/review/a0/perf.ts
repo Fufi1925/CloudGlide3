@@ -5,7 +5,7 @@ import { basicTest } from "../../../testcommon.ts";
 const bench = (name: string, setup: string, body: string, n = 5) =>
 	basicTest({
 		name: `rv0-perf-${name}`,
-		scramjetOnly: true,
+		cloudglideOnly: true,
 		js: `
 			${setup}
 			const runs = [];

@@ -47,11 +47,11 @@ const SELECTORS = [
 	"[only]",
 	"[onx]",
 	"[data-src]",
-	"[scramjet-attr-href]",
-	"[scramjet-attr_script-source]",
-	'[scramjet-attr-href="/p/x.pdf"]',
-	"[Scramjet-Attr-href]",
-	"[scramjet-attrx]",
+	"[cloudglide-attr-href]",
+	"[cloudglide-attr_script-source]",
+	'[cloudglide-attr-href="/p/x.pdf"]',
+	"[CloudGlide-Attr-href]",
+	"[cloudglide-attrx]",
 	"a[href][target]",
 	'a[href="/p/x.pdf"][href$=pdf]',
 	"[href]:is([href])",
@@ -128,7 +128,7 @@ runTest(async () => {
 	}
 	// XPath over the same attributes
 	const X = (x) => T(() => { const r = document.evaluate(x, document, null, XPathResult.ANY_TYPE, null); switch (r.resultType) { case 1: return r.numberValue; case 2: return r.stringValue; case 3: return r.booleanValue; default: { const out = []; let n; while ((n = r.iterateNext())) out.push(n.nodeType === 2 ? n.name + "=" + n.value : n.id || n.localName); return out.join(","); } } });
-	for (const x of ["count(//a[@href='/p/x.pdf'])", "string(//a[@id='pa']/@href)", "//a[@id='pa']/@*", "count(//@*[starts-with(name(),'scramjet')])", "//*[@style]", "//*[contains(@href,'.pdf')]", "name(//img[@id='pimg']/@*[last()])", "//meta[@content='hello']"]) {
+	for (const x of ["count(//a[@href='/p/x.pdf'])", "string(//a[@id='pa']/@href)", "//a[@id='pa']/@*", "count(//@*[starts-with(name(),'cloudglide')])", "//*[@style]", "//*[contains(@href,'.pdf')]", "name(//img[@id='pimg']/@*[last()])", "//meta[@content='hello']"]) {
 		assertConsistent("xpath " + x, X(x));
 	}
 }, true);

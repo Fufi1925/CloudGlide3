@@ -26,9 +26,9 @@ import {
  * case-insensitive - which is exactly the sort of thing that gets missed when
  * the literal is spelled out at each site.
  */
-export const CARRIED_HEADER_PREFIX = "x-scramjet-";
+export const CARRIED_HEADER_PREFIX = "x-cloudglide-";
 
-/** The carrier name for an original header: `Link` -> `x-scramjet-Link`. */
+/** The carrier name for an original header: `Link` -> `x-cloudglide-Link`. */
 export function carriedHeaderName(name: string): string {
 	return CARRIED_HEADER_PREFIX + name;
 }
@@ -148,7 +148,7 @@ const CHROME_NAVIGATION_ORDER = [
 	"priority",
 ];
 
-export class ScramjetHeaders {
+export class CloudGlideHeaders {
 	headers = {};
 
 	set(key: string, v: string) {
@@ -235,8 +235,8 @@ export class ScramjetHeaders {
 		return native;
 	}
 
-	static fromRawHeaders(raw: RawHeaders): ScramjetHeaders {
-		const h = new ScramjetHeaders();
+	static fromRawHeaders(raw: RawHeaders): CloudGlideHeaders {
+		const h = new CloudGlideHeaders();
 		for (const [k, v] of raw) {
 			// two Content-Security-Policy fields are two policies, and two
 			// Accept-CH fields one list: each is read from the joined value.
@@ -257,8 +257,8 @@ export class ScramjetHeaders {
 		return h;
 	}
 
-	static fromNativeHeaders(native: Headers): ScramjetHeaders {
-		const h = new ScramjetHeaders();
+	static fromNativeHeaders(native: Headers): CloudGlideHeaders {
+		const h = new CloudGlideHeaders();
 		for (const [k, v] of native.entries()) {
 			h.set(k, v);
 		}
@@ -266,8 +266,8 @@ export class ScramjetHeaders {
 		return h;
 	}
 
-	clone(): ScramjetHeaders {
-		const newh = new ScramjetHeaders();
+	clone(): CloudGlideHeaders {
+		const newh = new CloudGlideHeaders();
 		for (const k in this.headers) {
 			newh.set(k, this.headers[k]);
 		}

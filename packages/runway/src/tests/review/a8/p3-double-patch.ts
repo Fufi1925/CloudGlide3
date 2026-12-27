@@ -8,9 +8,9 @@ import { basicTest } from "../../../testcommon.ts";
 export default [
 	basicTest({
 		name: "rv8p3-proxy-before-hook",
-		scramjetOnly: true,
+		cloudglideOnly: true,
 		js: `
-  const SJ = Symbol.for("scramjet client global");
+  const SJ = Symbol.for("cloudglide client global");
   const parentClient = window[SJ];
   assert(parentClient, "client reachable");
   const f = document.createElement("iframe");
@@ -28,19 +28,19 @@ export default [
   let pushedUrl = null;
   try { w.history.pushState(null, "", "/rv8p3"); } catch (e) { pushedUrl = /URL '([^']+)'/.exec(e.message)?.[1]; }
   const data = await new Promise(r => { w.addEventListener("message", e => r(e.data)); w.postMessage("hello", "*"); setTimeout(() => r("timeout"), 1000); });
-  const r = { already, seen, pushStateRewritten: !!pushedUrl && pushedUrl.includes("/~/sj/"), messageData: typeof data === "string" ? data : JSON.stringify(data).slice(0, 80) };
+  const r = { already, seen, pushStateRewritten: !!pushedUrl && pushedUrl.includes("/~/cg/"), messageData: typeof data === "string" ? data : JSON.stringify(data).slice(0, 80) };
   assertEqual(r.pushStateRewritten, true, "pushState URL rewritten: " + JSON.stringify(r));
   assertEqual(r.messageData, "hello", "message data: " + JSON.stringify(r));
 `,
 	}),
 	basicTest({
 		name: "rv8p3-rawproxy-on-instance",
-		scramjetOnly: true,
+		cloudglideOnly: true,
 		js: `
   // packages/inject/src/emulators/alwaysLastBubble.ts does this for every
   // click/auxclick/contextmenu reaching a link: RawProxy the *event instance's*
   // stopPropagation, with a handler that throws outside its own listener
-  const client = window[Symbol.for("scramjet client global")];
+  const client = window[Symbol.for("cloudglide client global")];
   const e1 = new Event("x");
   client.RawProxy(e1, "stopPropagation", { apply() { throw new Error("emulator handler ran for another event"); } });
   const e2 = new Event("y");

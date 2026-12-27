@@ -1,8 +1,8 @@
-import type * as ScramjetController from "@mercuryworkshop/scramjet-controller";
+import type * as CloudGlideController from "@cloudglide3/cloudglide-controller";
 
 declare global {
-	const $scramjet: typeof import("@mercuryworkshop/scramjet");
-	const $scramjetController: typeof ScramjetController;
+	const $cloudglide: typeof import("@cloudglide3/cloudglide");
+	const $cloudglideController: typeof CloudGlideController;
 }
 
 export {};

@@ -1,9 +1,9 @@
 import { BareResponse } from "@mercuryworkshop/proxy-transports";
 import {
 	BodyType,
-	ScramjetFetchHandler,
-	ScramjetFetchParsed,
-	ScramjetFetchRequest,
+	CloudGlideFetchHandler,
+	CloudGlideFetchParsed,
+	CloudGlideFetchRequest,
 } from ".";
 import {
 	flagEnabled,
@@ -34,9 +34,9 @@ import {
 } from "@/shared/snapshot";
 
 export async function rewriteBody(
-	handler: ScramjetFetchHandler,
-	request: ScramjetFetchRequest,
-	parsed: ScramjetFetchParsed,
+	handler: CloudGlideFetchHandler,
+	request: CloudGlideFetchRequest,
+	parsed: CloudGlideFetchParsed,
 	response: BareResponse
 ): Promise<BodyType> {
 	switch (parsed.destination) {
@@ -245,7 +245,7 @@ declare const BUILDDATE: string;
  * The wasm is a file of its own and can change without the rest, so its digest
  * is part of the name.
  */
-const REWRITES_CACHE = "$scramjet$rewrites:";
+const REWRITES_CACHE = "$cloudglide$rewrites:";
 /** entries kept in it; past this the oldest go */
 const REWRITES_CACHE_ENTRIES = 4000;
 /** how many are added between checks of that */
@@ -274,7 +274,7 @@ async function openRewritesCache(): Promise<Cache | null> {
  * an embedder clearing browsing data, which these are.
  */
 export async function clearScriptRewrites(
-	handlers: ScramjetFetchHandler[] = []
+	handlers: CloudGlideFetchHandler[] = []
 ): Promise<void> {
 	for (const handler of handlers) {
 		handler.scriptRewrites.clear();
@@ -323,10 +323,10 @@ const sha256 = async (bytes: Uint8Array) =>
  * the ordinary way. Without `persist`, only this handler keeps it.
  */
 async function reusedRewrite(
-	handler: ScramjetFetchHandler,
+	handler: CloudGlideFetchHandler,
 	source: Uint8Array,
 	url: string,
-	parsed: ScramjetFetchParsed,
+	parsed: CloudGlideFetchParsed,
 	persist: boolean
 ): Promise<Uint8Array | undefined> {
 	if (!globalThis.crypto?.subtle) return undefined;
@@ -368,17 +368,17 @@ async function reusedRewrite(
 	const storedAt =
 		cache &&
 		new URL(
-			"/$scramjet$rewrites/" + (await sha256(TextEncoder_encode(key))),
+			"/$cloudglide$rewrites/" + (await sha256(TextEncoder_encode(key))),
 			location.href
 		).href;
 
 	if (cache && storedAt) {
 		try {
 			const stored = await cache.match(storedAt);
-			const storedPrefix = stored?.headers.get("x-scramjet-prefix");
+			const storedPrefix = stored?.headers.get("x-cloudglide-prefix");
 			if (stored && storedPrefix && storedPrefix.length === prefix.length) {
 				const js = new _Uint8Array(await stored.arrayBuffer());
-				const idAt = Number(stored.headers.get("x-scramjet-id-at"));
+				const idAt = Number(stored.headers.get("x-cloudglide-id-at"));
 				replaceAsciiAll(js, storedPrefix, prefix);
 				remember(js, idAt);
 				const copy = js.slice();
@@ -407,8 +407,8 @@ async function reusedRewrite(
 				new Response(fresh.js.slice(), {
 					headers: {
 						"content-type": "text/javascript",
-						"x-scramjet-prefix": prefix,
-						"x-scramjet-id-at": String(fresh.idAt),
+						"x-cloudglide-prefix": prefix,
+						"x-cloudglide-id-at": String(fresh.idAt),
 					},
 				})
 			)

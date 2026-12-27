@@ -60,7 +60,7 @@ function sameSiteTest(
 				});
 			},
 		}),
-		{ timeoutMs: 15000, scramjetOnly: true }
+		{ timeoutMs: 15000, cloudglideOnly: true }
 	);
 }
 

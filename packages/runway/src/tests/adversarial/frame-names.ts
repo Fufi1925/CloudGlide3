@@ -8,7 +8,7 @@ import { basicTest, playwrightTest } from "../../testcommon.ts";
 //
 // The test frame is the emulated *top-level* traversable. It is really an
 // iframe in the harness, so every keyword that climbs out of it (`_top`, and
-// `_parent` from the top) has to be kept inside it, and the name scramjet
+// `_parent` from the top) has to be kept inside it, and the name cloudglide
 // uses to do that must never be what the page sees. What the page sees is
 // what a real top-level tab would show it:
 //
@@ -254,7 +254,7 @@ async function open(
 }
 
 /**
- * The harness is the page scramjet is embedded in. A target that escapes the
+ * The harness is the page cloudglide is embedded in. A target that escapes the
  * emulated top-level navigates *this*, which takes down the whole browser
  * around the site.
  */
@@ -272,7 +272,7 @@ async function assertHarnessIntact(page: Page) {
 	);
 }
 
-/** Everything a page could read back that would betray a scramjet-chosen name. */
+/** Everything a page could read back that would betray a cloudglide-chosen name. */
 async function assertNameInvisible(
 	frame: Frame,
 	expected: string,
@@ -1606,7 +1606,7 @@ export default [
 				"/child",
 				`<script>
 			// try names a proxy might plausibly use for the top-level
-			for (const n of ["top", "_top", "sj-top", "scramjet-top", "scramjet", "__top", "main"]) window.name = n;
+			for (const n of ["top", "_top", "sj-top", "cloudglide-top", "cloudglide", "__top", "main"]) window.name = n;
 		</script><iframe src="/leaf"></iframe>`
 			);
 			site.page("/leaf", LINK("_top", "/land/hit"));
@@ -1672,7 +1672,7 @@ export default [
 					s.target.animVal,
 				];
 			out.markup =
-				document.body.innerHTML.includes("scramjet") ||
+				document.body.innerHTML.includes("cloudglide") ||
 				/target="(?!_top"|_parent"|_Parent")[^"]*"/i.test(
 					document.body.innerHTML.replace(/formtarget/g, "target")
 				);
@@ -1686,7 +1686,7 @@ export default [
 			];
 			out.attrNames = [...document.querySelectorAll("*")]
 				.flatMap((e) => e.getAttributeNames())
-				.filter((n) => n.includes("scramjet"));
+				.filter((n) => n.includes("cloudglide"));
 			return out;
 		};
 		const t = await open(page, navigate, site.a + "/");

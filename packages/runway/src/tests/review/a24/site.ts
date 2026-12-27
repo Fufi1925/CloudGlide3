@@ -17,7 +17,7 @@ export default [
 					.getEntriesByType("resource")
 					.map((e) => e.name)
 					.filter((n) => n.includes("issues"));
-				o.hasSj = typeof (window as any).$scramjet;
+				o.hasSj = typeof (window as any).$cloudglide;
 				o.link = r.headers.get("link");
 				o.rl = [
 					r.headers.get("x-ratelimit-limit"),

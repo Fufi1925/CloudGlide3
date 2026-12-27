@@ -1,28 +1,28 @@
 {
-	"name": "@mercuryworkshop/scramjet",
+	"name": "@cloudglide3/cloudglide",
 	"version": "3.0.0-alpha.1",
 	"license": "AGPL-3.0-only",
 	"description": "An experimental web proxy that aims to be the successor to Ultraviolet",
 	"type": "module",
-	"main": "./dist/scramjet-external.mjs",
-	"module": "./dist/scramjet-external.mjs",
+	"main": "./dist/cloudglide-external.mjs",
+	"module": "./dist/cloudglide-external.mjs",
 	"types": "./dist/types/typesEntry.d.ts",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/MercuryWorkshop/scramjet"
+		"url": "https://github.com/Fufi1925/CloudGlide3"
 	},
 	"exports": {
 		".": {
 			"types": "./dist/types/typesEntry.d.ts",
-			"default": "./dist/scramjet-external.mjs"
+			"default": "./dist/cloudglide-external.mjs"
 		},
 		"./bundled": {
 			"types": "./dist/types/index.d.ts",
-			"default": "./dist/scramjet.mjs"
+			"default": "./dist/cloudglide.mjs"
 		},
 		"./bundled-wasm": {
 			"types": "./dist/types/index.d.ts",
-			"default": "./dist/scramjet_bundled.mjs"
+			"default": "./dist/cloudglide_bundled.mjs"
 		},
 		"./path": {
 			"types": "./lib/index.d.ts",

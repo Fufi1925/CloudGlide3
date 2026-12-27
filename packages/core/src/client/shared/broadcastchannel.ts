@@ -1,14 +1,14 @@
-import { ScramjetClient } from "@client/index";
+import { CloudGlideClient } from "@client/index";
 import { Constructor, Type } from "@client/webidl";
 import { String_indexOf, String_substring } from "@/shared/snapshot";
 
-export const enabled = (client: ScramjetClient, self: Self) =>
+export const enabled = (client: CloudGlideClient, self: Self) =>
 	"BroadcastChannel" in self;
 
 /**
  * https://html.spec.whatwg.org/multipage/web-messaging.html#broadcastchannel
  */
-export default function (client: ScramjetClient) {
+export default function (client: CloudGlideClient) {
 	client.Intercept(class extends BroadcastChannel {
 		@Constructor("DOMString")
 		static konstructor(name: string) {

@@ -1,7 +1,7 @@
 import { serverTest } from "../../../testcommon.ts";
 
 // page -> worker messages: does every kind of worker realm unwrap the
-// {$scramjet$messagetype, $scramjet$data} envelope?
+// {$cloudglide$messagetype, $cloudglide$data} envelope?
 
 const ECHO = `onmessage = (e) => postMessage({ keys: e.data && typeof e.data === "object" ? Object.keys(e.data).join() : typeof e.data, origin: e.origin });`;
 

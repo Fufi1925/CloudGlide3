@@ -16,7 +16,7 @@ export function withOrigins(
 	opts: {
 		n?: number;
 		timeoutMs?: number;
-		scramjetOnly?: boolean;
+		cloudglideOnly?: boolean;
 		mainFiles?: (
 			mainPort: number,
 			ports: number[]
@@ -30,7 +30,7 @@ export function withOrigins(
 		name,
 		autoPass: true,
 		js,
-		scramjetOnly: opts.scramjetOnly,
+		cloudglideOnly: opts.cloudglideOnly,
 		start: async (server, port) => {
 			for (let i = 0; i < n; i++) {
 				const s = http.createServer((req, res) => {

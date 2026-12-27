@@ -31,8 +31,8 @@
  * so they describe the browser that is actually running, and nothing has to be
  * kept in sync with the page.
  */
-import { ScramjetHeaders } from "@/shared";
-import type { ScramjetFetchParsed } from ".";
+import { CloudGlideHeaders } from "@/shared";
+import type { CloudGlideFetchParsed } from ".";
 import {
 	Array_isArray,
 	Navigator_userAgentData,
@@ -177,7 +177,7 @@ export function withoutUaHints(value: string): string {
  * REPLACES the origin's set, including with the empty set -- that is how an
  * origin stops being sent hints.
  */
-export function acceptClientHints(url: URL, headers: ScramjetHeaders) {
+export function acceptClientHints(url: URL, headers: CloudGlideHeaders) {
 	const header = headers.get("accept-ch");
 	if (header === null || !hintsReachable(url)) return;
 
@@ -194,7 +194,7 @@ export function acceptClientHints(url: URL, headers: ScramjetHeaders) {
  * A navigation of a top-level document: a popup's, or the emulated top-level
  * one, which the proxy serves into an iframe.
  */
-export function isTopLevelNavigation(parsed: ScramjetFetchParsed): boolean {
+export function isTopLevelNavigation(parsed: CloudGlideFetchParsed): boolean {
 	return (
 		parsed.destination === "document" ||
 		(parsed.destination === "iframe" && !parsed.isIframe)
@@ -227,7 +227,7 @@ export function isTopLevelNavigation(parsed: ScramjetFetchParsed): boolean {
  * navigation, whose document is the `self` its own policy allows, wherever
  * the link to it was.
  */
-export function clientHintsAllowed(parsed: ScramjetFetchParsed): boolean {
+export function clientHintsAllowed(parsed: CloudGlideFetchParsed): boolean {
 	if (isTopLevelNavigation(parsed)) return true;
 	// no initiator is one the browser started itself
 	if (!parsed.fetchInitiatorOrigin) return true;
@@ -239,7 +239,7 @@ export function clientHintsAllowed(parsed: ScramjetFetchParsed): boolean {
  * The hints this origin has asked for, if they are known yet.
  */
 export function applyClientHints(
-	headers: ScramjetHeaders,
+	headers: CloudGlideHeaders,
 	url: URL,
 	allowed = true
 ) {
@@ -282,8 +282,8 @@ export function applyClientHints(
  * permissions policy never has a say here.
  */
 export function needsCriticalRestart(
-	responseHeaders: ScramjetHeaders,
-	requestHeaders: ScramjetHeaders
+	responseHeaders: CloudGlideHeaders,
+	requestHeaders: CloudGlideHeaders
 ): boolean {
 	const critical = responseHeaders.get("critical-ch");
 	const accept = responseHeaders.get("accept-ch");

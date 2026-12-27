@@ -6,16 +6,16 @@ declare global {
 		REAL_WASM: Uint8Array;
 
 		/**
-		 * The scramjet client belonging to a window.
+		 * The cloudglide client belonging to a window.
 		 */
-		[import("./symbols").SCRAMJETCLIENT]: import("./client").ScramjetClient;
+		[import("./symbols").CLOUDGLIDECLIENT]: import("./client").CloudGlideClient;
 	}
 
 	interface Document {
 		/**
 		 * Should be the same as window.
 		 */
-		[import("./symbols").SCRAMJETCLIENT]: import("./client").ScramjetClient;
+		[import("./symbols").CLOUDGLIDECLIENT]: import("./client").CloudGlideClient;
 	}
 }
 
@@ -103,7 +103,7 @@ declare var CSSPositionTryRule: {
  * argument and the sanitizer dictionaries; lib.dom has only the one-argument
  * `setHTMLUnsafe`, so the rest is declared here.
  *
- * `sanitizer` is typed loosely on purpose - scramjet passes whatever it was
+ * `sanitizer` is typed loosely on purpose - cloudglide passes whatever it was
  * given straight through, and the `Sanitizer` interface is still moving.
  *
  * https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-sethtml
@@ -132,7 +132,7 @@ interface ShadowRoot {
  * Two iframe attributes lib.dom does not know about.
  *
  * `csp` is from csp-embedded-enforcement and `credentialless` from
- * anonymous-iframe; scramjet strips both content attributes, so the reflected
+ * anonymous-iframe; cloudglide strips both content attributes, so the reflected
  * IDL attributes have to answer out of the mirror instead.
  *
  * https://w3c.github.io/webappsec-cspee/#csp-attribute

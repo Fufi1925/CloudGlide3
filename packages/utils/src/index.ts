@@ -1,7 +1,7 @@
 import { assertDependencyVersions } from "./version";
 
 export { versionInfo } from "./version";
-export { ManagedPlugin } from "@mercuryworkshop/scramjet-controller";
+export { ManagedPlugin } from "@cloudglide3/cloudglide-controller";
 export {
 	HttpCachePlugin,
 	CACHE_NAME,

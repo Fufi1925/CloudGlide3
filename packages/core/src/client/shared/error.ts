@@ -1,5 +1,5 @@
 import { unrewriteUrl } from "@rewriters/url";
-import { ScramjetClient } from "@client/index";
+import { CloudGlideClient } from "@client/index";
 import { isOwnScript } from "@client/nativeerror";
 import { RAWFRAMES } from "@/symbols";
 import {
@@ -10,13 +10,13 @@ import {
 	String_split,
 } from "@/shared/snapshot";
 
-export const enabled = (client: ScramjetClient) =>
+export const enabled = (client: CloudGlideClient) =>
 	client.flagEnabled("cleanErrors");
 
-export default function (client: ScramjetClient, _self: Self) {
-	// v8 only. all we need to do is clean the scramjet urls from stack traces
+export default function (client: CloudGlideClient, _self: Self) {
+	// v8 only. all we need to do is clean the cloudglide urls from stack traces
 	const closure = (error: any, frames: any[]) => {
-		// scramjet reading a stack for itself wants the CallSites, not the string
+		// cloudglide reading a stack for itself wants the CallSites, not the string
 		// a page gets. this formatter refuses to be replaced, so this marker is
 		// the only way past it - see `shared/incumbency.ts`
 		if (error && error[RAWFRAMES]) return frames;
@@ -63,7 +63,7 @@ export default function (client: ScramjetClient, _self: Self) {
 				// a frame with no file - eval, or native code - is kept as-is
 			}
 
-			// strip stack frames including scramjet handlers from the trace
+			// strip stack frames including cloudglide handlers from the trace
 			if (file && isOwnScript(file, client.config.maskedfiles)) continue;
 
 			let frame = String(frames[i]);

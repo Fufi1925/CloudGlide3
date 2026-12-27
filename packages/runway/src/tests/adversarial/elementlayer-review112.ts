@@ -114,11 +114,11 @@ export default [
 			const host = document.createElement("section");
 			const div = document.createElement("div");
 			host.append(div);
-			assertEqual(host.querySelector("div, [scramjet-attr-src]"), div, "ordinary selector branch still matches");
-			assertEqual(host.querySelectorAll("div, [scramjet-attr-src]").length, 1, "selector list retains ordinary matches");
-			assertEqual(div.matches("div, [scramjet-attr-src]"), true, "matches accepts either branch");
-			assertEqual(div.matches(":not([scramjet-attr-src])"), true, "a hidden attribute is absent for negation");
-			assertEqual(div.closest("div, [scramjet-attr-src]"), div, "closest accepts either branch");
+			assertEqual(host.querySelector("div, [cloudglide-attr-src]"), div, "ordinary selector branch still matches");
+			assertEqual(host.querySelectorAll("div, [cloudglide-attr-src]").length, 1, "selector list retains ordinary matches");
+			assertEqual(div.matches("div, [cloudglide-attr-src]"), true, "matches accepts either branch");
+			assertEqual(div.matches(":not([cloudglide-attr-src])"), true, "a hidden attribute is absent for negation");
+			assertEqual(div.closest("div, [cloudglide-attr-src]"), div, "closest accepts either branch");
 		`,
 	}),
 	basicTest({
@@ -291,7 +291,7 @@ export default [
 		// integrity is never enforced: natively the checked import is refused
 		name: "elementlayer-review112-import-map-integrity",
 		autoPass: true,
-		scramjetOnly: true,
+		cloudglideOnly: true,
 		js: `
 			const checked = location.origin + "/review112-integrity.js?checked";
 			const map = document.createElement("script");

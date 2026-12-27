@@ -136,11 +136,11 @@ export interface Callbacks {
     isInForeignContext?(): boolean;
     isScriptingEnabled?(): boolean;
     /**
-     * Scramjet: where an end tag's `>` is, since everything between its name
+     * CloudGlide: where an end tag's `>` is, since everything between its name
      * and that is skipped without an event.
      */
     onclosetagend?(endIndex: number): void;
-    /** Scramjet: whether `<![CDATA[` opens a CDATA section here. */
+    /** CloudGlide: whether `<![CDATA[` opens a CDATA section here. */
     isCdataAllowed?(): boolean;
 }
 
@@ -358,7 +358,7 @@ export default class Tokenizer {
                 lower === Sequences.NoscriptEnd[4] &&
                 this.cbs.isScriptingEnabled?.() !== false
             ) {
-                // Scramjet: `<noscript>` is raw text when scripting is enabled.
+                // CloudGlide: `<noscript>` is raw text when scripting is enabled.
                 this.currentSequence = Sequences.NoscriptEnd;
                 this.sequenceIndex = 5;
                 return;
@@ -535,7 +535,7 @@ export default class Tokenizer {
         }
 
         /*
-         * Scramjet: fold ASCII upper case only. `c | 0x20` also turns 0x1C
+         * CloudGlide: fold ASCII upper case only. `c | 0x20` also turns 0x1C
          * into `<` and 0x0F into `/`, which a document's whole text never
          * reaches here (it is fast-forwarded to a real `<`), but the first
          * character of a later chunk does.
@@ -681,7 +681,7 @@ export default class Tokenizer {
             this.currentSequence = Sequences.Empty;
         } else if (!this.xmlMode || !isWhitespace(c)) {
             /*
-             * Scramjet: in HTML anything but `>` after the slash, whitespace
+             * CloudGlide: in HTML anything but `>` after the slash, whitespace
              * included, takes it back: `<x/ >` isn't self-closing.
              */
             this.state = State.BeforeAttributeName;
@@ -769,7 +769,7 @@ export default class Tokenizer {
     private stateBeforeDeclaration(c: number): void {
         if (c === CharCodes.OpeningSquareBracket) {
             /*
-             * Scramjet: in HTML content `<![CDATA[` is a bogus comment, ended
+             * CloudGlide: in HTML content `<![CDATA[` is a bogus comment, ended
              * by the first `>`.
              */
             if (this.xmlMode || this.cbs.isCdataAllowed?.() !== false) {

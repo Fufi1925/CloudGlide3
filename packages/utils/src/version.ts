@@ -1,8 +1,8 @@
-import { versionInfo as scramjetVersionInfo } from "@mercuryworkshop/scramjet";
-import { versionInfo as controllerVersionInfo } from "@mercuryworkshop/scramjet-controller";
+import { versionInfo as cloudglideVersionInfo } from "@cloudglide3/cloudglide";
+import { versionInfo as controllerVersionInfo } from "@cloudglide3/cloudglide-controller";
 import parse from "semver/functions/parse";
 
-declare const SCRAMJET_EXPECTED_VERSION: string;
+declare const CLOUDGLIDE_EXPECTED_VERSION: string;
 declare const CONTROLLER_EXPECTED_VERSION: string;
 declare const VERSION: string;
 declare const COMMITHASH: string;
@@ -52,26 +52,26 @@ function assertVersionCompatible(
 }
 
 export function assertDependencyVersions() {
-	if (typeof scramjetVersionInfo === "undefined") {
+	if (typeof cloudglideVersionInfo === "undefined") {
 		console.error(
-			"@mercuryworkshop/scramjet is not loaded. Load scramjet before scramjet-utils."
+			"@cloudglide3/cloudglide is not loaded. Load cloudglide before cloudglide-utils."
 		);
 	}
 
 	assertVersionCompatible(
-		"@mercuryworkshop/scramjet",
-		SCRAMJET_EXPECTED_VERSION,
-		scramjetVersionInfo.version
+		"@cloudglide3/cloudglide",
+		CLOUDGLIDE_EXPECTED_VERSION,
+		cloudglideVersionInfo.version
 	);
 
 	if (typeof controllerVersionInfo === "undefined") {
 		console.error(
-			"@mercuryworkshop/scramjet-controller is not loaded. Load the controller before scramjet-utils."
+			"@cloudglide3/cloudglide-controller is not loaded. Load the controller before cloudglide-utils."
 		);
 	}
 
 	assertVersionCompatible(
-		"@mercuryworkshop/scramjet-controller",
+		"@cloudglide3/cloudglide-controller",
 		CONTROLLER_EXPECTED_VERSION,
 		controllerVersionInfo.version
 	);

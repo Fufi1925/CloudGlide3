@@ -11,11 +11,11 @@ import {
 	LIBCURL_TRANSPORT_PACKAGE_NAME,
 	LIBCURL_TRANSPORT_PINNED_MAJOR_VERSION,
 	REGISTRY_URL,
-	SCRAMJET_CONTROLLER_PACKAGE_NAME,
-	SCRAMJET_CONTROLLER_PINNED_MAJOR_VERSION,
-	SCRAMJET_PACKAGE_NAME,
-	SCRAMJET_UTILS_PACKAGE_NAME,
-	SCRAMJET_UTILS_PINNED_MAJOR_VERSION,
+	CLOUDGLIDE_CONTROLLER_PACKAGE_NAME,
+	CLOUDGLIDE_CONTROLLER_PINNED_MAJOR_VERSION,
+	CLOUDGLIDE_PACKAGE_NAME,
+	CLOUDGLIDE_UTILS_PACKAGE_NAME,
+	CLOUDGLIDE_UTILS_PINNED_MAJOR_VERSION,
 	BootstrapOptions,
 } from "./common";
 
@@ -47,10 +47,10 @@ function routeRequest(
 
 	if (req.url === config.swPath) {
 		res.writeHead(200, { "Content-Type": "application/javascript" });
-		res.end(`importScripts("${config.scramjetControllerSwPath}");
+		res.end(`importScripts("${config.cloudglideControllerSwPath}");
 addEventListener("fetch", (e) => {
-	if ($scramjetController.shouldRoute(e)) {
-		e.respondWith($scramjetController.route(e));
+	if ($cloudglideController.shouldRoute(e)) {
+		e.respondWith($cloudglideController.route(e));
 	}
 });
 `);
@@ -67,20 +67,20 @@ addEventListener("fetch", (e) => {
 	}
 
 	const pathsToFiles = {
-		[config.scramjetControllerApiPath]:
+		[config.cloudglideControllerApiPath]:
 			config.downloadedFilesDir + "controller/package/dist/controller.api.js",
-		[config.scramjetControllerInjectPath]:
+		[config.cloudglideControllerInjectPath]:
 			config.downloadedFilesDir +
 			"controller/package/dist/controller.inject.js",
-		[config.scramjetControllerSwPath]:
+		[config.cloudglideControllerSwPath]:
 			config.downloadedFilesDir + "controller/package/dist/controller.sw.js",
-		[config.scramjetBundlePath]:
-			config.downloadedFilesDir + "scramjet/package/dist/scramjet.js",
-		[config.scramjetWasmPath]:
-			config.downloadedFilesDir + "scramjet/package/dist/scramjet.wasm",
-		[config.scramjetUtilsBundlePath]:
+		[config.cloudglideBundlePath]:
+			config.downloadedFilesDir + "cloudglide/package/dist/cloudglide.js",
+		[config.cloudglideWasmPath]:
+			config.downloadedFilesDir + "cloudglide/package/dist/cloudglide.wasm",
+		[config.cloudglideUtilsBundlePath]:
 			config.downloadedFilesDir +
-			"scramjet-utils/package/dist/scramjet-utils.js",
+			"cloudglide-utils/package/dist/cloudglide-utils.js",
 
 		[config.libcurlClientPath]:
 			config.downloadedFilesDir + "libcurl-transport/package/dist/index.js",
@@ -160,17 +160,17 @@ async function getDownloadedPackageVersion(
 	}
 }
 
-async function updateScramjet(controllerMeta: any) {
-	const scramjetVersion =
-		controllerMeta.devDependencies["@mercuryworkshop/scramjet"];
+async function updateCloudGlide(controllerMeta: any) {
+	const cloudglideVersion =
+		controllerMeta.devDependencies["@cloudglide3/cloudglide"];
 
-	console.log(`Fetching scramjet version: ${scramjetVersion}`);
-	const scramjetRes = await fetch(
-		`${REGISTRY_URL}${SCRAMJET_PACKAGE_NAME}/${scramjetVersion}`
+	console.log(`Fetching cloudglide version: ${cloudglideVersion}`);
+	const cloudglideRes = await fetch(
+		`${REGISTRY_URL}${CLOUDGLIDE_PACKAGE_NAME}/${cloudglideVersion}`
 	);
-	const scramjetMeta = await scramjetRes.json();
+	const cloudglideMeta = await cloudglideRes.json();
 
-	await unpack(scramjetMeta.dist.tarball, "scramjet");
+	await unpack(cloudglideMeta.dist.tarball, "cloudglide");
 	await unpack(controllerMeta.dist.tarball, "controller");
 }
 
@@ -232,7 +232,7 @@ export async function bootstrap(
 		await getDownloadedPackageVersion("controller");
 	if (downloadedControllerVersion) {
 		console.log(
-			`Found downloaded Scramjet Controller version: ${downloadedControllerVersion}`
+			`Found downloaded CloudGlide Controller version: ${downloadedControllerVersion}`
 		);
 	}
 
@@ -255,34 +255,34 @@ export async function bootstrap(
 	}
 
 	const controllerMeta = await findLatestVersionOfPackage(
-		SCRAMJET_CONTROLLER_PACKAGE_NAME,
-		SCRAMJET_CONTROLLER_PINNED_MAJOR_VERSION
+		CLOUDGLIDE_CONTROLLER_PACKAGE_NAME,
+		CLOUDGLIDE_CONTROLLER_PINNED_MAJOR_VERSION
 	);
 
 	if (downloadedControllerVersion === controllerMeta.version) {
 		console.log(
-			`Scramjet Controller is up to date (version: ${downloadedControllerVersion}), skipping download.`
+			`CloudGlide Controller is up to date (version: ${downloadedControllerVersion}), skipping download.`
 		);
 	} else {
-		await updateScramjet(controllerMeta);
+		await updateCloudGlide(controllerMeta);
 		console.log(
-			`Downloaded Scramjet Controller version: ${controllerMeta.version}`
+			`Downloaded CloudGlide Controller version: ${controllerMeta.version}`
 		);
 	}
 
 	const downloadedUtilsVersion =
-		await getDownloadedPackageVersion("scramjet-utils");
+		await getDownloadedPackageVersion("cloudglide-utils");
 	const utilsMeta = await findLatestVersionOfPackage(
-		SCRAMJET_UTILS_PACKAGE_NAME,
-		SCRAMJET_UTILS_PINNED_MAJOR_VERSION
+		CLOUDGLIDE_UTILS_PACKAGE_NAME,
+		CLOUDGLIDE_UTILS_PINNED_MAJOR_VERSION
 	);
 	if (downloadedUtilsVersion === utilsMeta.version) {
 		console.log(
-			`Scramjet Utils is up to date (version: ${downloadedUtilsVersion}), skipping download.`
+			`CloudGlide Utils is up to date (version: ${downloadedUtilsVersion}), skipping download.`
 		);
 	} else {
-		await unpack(utilsMeta.dist.tarball, "scramjet-utils");
-		console.log(`Downloaded Scramjet Utils version: ${utilsMeta.version}`);
+		await unpack(utilsMeta.dist.tarball, "cloudglide-utils");
+		console.log(`Downloaded CloudGlide Utils version: ${utilsMeta.version}`);
 	}
 
 	return {

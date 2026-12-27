@@ -1,11 +1,11 @@
-import { ScramjetClient } from "@client/index";
+import { CloudGlideClient } from "@client/index";
 import { encodeURIComponent } from "@/shared/snapshot";
 import { Arguments, Returns, Type } from "@client/webidl";
 
-export const enabled = (client: ScramjetClient, self: Self) =>
+export const enabled = (client: CloudGlideClient, self: Self) =>
 	"StorageManager" in self && "FileSystemHandle" in self;
 
-export default function (client: ScramjetClient) {
+export default function (client: CloudGlideClient) {
 	const scopeName = () => encodeURIComponent(client.scopeOrigin);
 
 	client.Intercept(class extends StorageManager {
@@ -30,7 +30,7 @@ export default function (client: ScramjetClient) {
 
 	client.Intercept(class extends FileSystemHandle {
 		@Type("USVString")
-		// eslint-disable-next-line scramjet-core/intercept-brand-check -- membership is itself the brand check: impossible to forge
+		// eslint-disable-next-line cloudglide-core/intercept-brand-check -- membership is itself the brand check: impossible to forge
 		get name(): string {
 			// the scoped directory stands in for the origin's root, and a root's
 			// name is the empty string.

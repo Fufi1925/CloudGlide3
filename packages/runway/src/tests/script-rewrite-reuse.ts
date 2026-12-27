@@ -71,7 +71,7 @@ function reuseTest(name: string, fn: (site: Site) => Promise<void>) {
 								const w = window as any;
 								let controller = w.__runwayController;
 								if (reversed) {
-									controller = new w.$scramjetController.Controller({
+									controller = new w.$cloudglideController.Controller({
 										serviceworker: navigator.serviceWorker.controller,
 										transport: controller.transport,
 										config: {
@@ -104,7 +104,7 @@ function reuseTest(name: string, fn: (site: Site) => Promise<void>) {
 						page.evaluate(async () => {
 							const bodies: string[] = [];
 							for (const name of await caches.keys()) {
-								if (!name.startsWith("$scramjet$rewrites:")) continue;
+								if (!name.startsWith("$cloudglide$rewrites:")) continue;
 								const cache = await caches.open(name);
 								for (const res of await cache.matchAll())
 									bodies.push(await res.text());
@@ -147,7 +147,7 @@ export default [
 		// marked, to see it is the stored one that comes back
 		await page.evaluate(async () => {
 			for (const name of await caches.keys()) {
-				if (!name.startsWith("$scramjet$rewrites:")) continue;
+				if (!name.startsWith("$cloudglide$rewrites:")) continue;
 				const cache = await caches.open(name);
 				for (const req of await cache.keys()) {
 					const res = (await cache.match(req))!;

@@ -1,4 +1,4 @@
-// node src/bench/bysource.cjs file.cpuprofile scramjet.js.map — scramjet.js self time by original source file
+// node src/bench/bysource.cjs file.cpuprofile cloudglide.js.map — cloudglide.js self time by original source file
 const fs = require("fs");
 const {
 	SourceMapConsumer,
@@ -16,7 +16,7 @@ SourceMapConsumer.with(JSON.parse(fs.readFileSync(map, "utf8")), null, (c) => {
 	const out = new Map();
 	for (const [id, us] of self) {
 		const cf = byId.get(id).callFrame;
-		if (!cf.url.includes("/scramjet/scramjet.js")) continue;
+		if (!cf.url.includes("/cloudglide/cloudglide.js")) continue;
 		const pos = c.originalPositionFor({
 			line: cf.lineNumber + 1,
 			column: cf.columnNumber,

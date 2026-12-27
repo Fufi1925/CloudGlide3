@@ -255,7 +255,7 @@ export interface ParserOptions {
      * `"html"` (the default, equivalent to omitting the option) parses as
      * regular HTML with no foreign context.
      *
-     * Scramjet addition: fragment parsing (`innerHTML` on an SVG element).
+     * CloudGlide addition: fragment parsing (`innerHTML` on an SVG element).
      * @default "html"
      */
     startingForeignContext?: "svg" | "math" | "html";
@@ -263,7 +263,7 @@ export interface ParserOptions {
     /**
      * Whether HTML parsing treats `<noscript>` as a raw-text element.
      *
-     * Scramjet addition: `DOMParser` parses with scripting disabled.
+     * CloudGlide addition: `DOMParser` parses with scripting disabled.
      * @default true
      */
     scriptingEnabled?: boolean;
@@ -286,7 +286,7 @@ export interface Handler {
     onend(): void;
     onerror(error: Error): void;
     onclosetag(name: string, isImplied: boolean): void;
-    /** Scramjet: the `>` of the end tag last reported has been read. */
+    /** CloudGlide: the `>` of the end tag last reported has been read. */
     onclosetagend(): void;
     onopentagname(name: string): void;
     /**
@@ -343,17 +343,17 @@ export class Parser implements Callbacks {
     private readonly htmlMode: boolean;
     private readonly tokenizer: Tokenizer;
 
-    /** Scramjet: whether the start tag being read ended in `/>`. */
+    /** CloudGlide: whether the start tag being read ended in `/>`. */
     selfClosing = false;
-    /** Scramjet: whether the start tag being read is in foreign content. */
+    /** CloudGlide: whether the start tag being read is in foreign content. */
     private openTagForeign = false;
-    /** Scramjet: an `annotation-xml` start tag's `encoding`, read so far. */
+    /** CloudGlide: an `annotation-xml` start tag's `encoding`, read so far. */
     private annotationEncoding: string | null = null;
-    /** Scramjet: the namespace of the element whose start tag is being read. */
+    /** CloudGlide: the namespace of the element whose start tag is being read. */
     elementNamespace: "html" | "svg" | "math" = "html";
-    /** Scramjet: per open element (as `stack`), its namespace. */
+    /** CloudGlide: per open element (as `stack`), its namespace. */
     private readonly stackNs: NullArray<ForeignContext> = nullArray();
-    /** Scramjet: per open element, whether it pushed a `foreignContext`. */
+    /** CloudGlide: per open element, whether it pushed a `foreignContext`. */
     private readonly stackPushes: NullArray<boolean> = nullArray();
 
     private readonly buffers: NullArray<string> = nullArray();
@@ -522,7 +522,7 @@ export class Parser implements Callbacks {
             return;
         }
 
-        // Scramjet: these start tags leave foreign content
+        // CloudGlide: these start tags leave foreign content
         let brokeOut = false;
         if (
             this.htmlMode &&
@@ -545,7 +545,7 @@ export class Parser implements Callbacks {
         }
 
         /*
-         * Scramjet: the namespace the element is in, and the one its
+         * CloudGlide: the namespace the element is in, and the one its
          * children are parsed in. HTML rules (outside foreign content, or at
          * an integration point) make `svg` SVG, `math` MathML and anything
          * else HTML. In foreign content an element is in its parent's
@@ -608,7 +608,7 @@ export class Parser implements Callbacks {
         this.startIndex = this.openTagStart;
 
         /*
-         * Scramjet: a MathML `annotation-xml` is an HTML integration point
+         * CloudGlide: a MathML `annotation-xml` is an HTML integration point
          * when its encoding is `text/html` or `application/xhtml+xml`.
          */
         if (
@@ -657,7 +657,7 @@ export class Parser implements Callbacks {
         const name = this.readTagName(start, endIndex);
 
         /*
-         * Scramjet: HTML end tags for <p> and <br> break out of foreign
+         * CloudGlide: HTML end tags for <p> and <br> break out of foreign
          * content, per the foreign-content parsing rules in the HTML Standard.
          */
         if (
@@ -700,7 +700,7 @@ export class Parser implements Callbacks {
     onselfclosingtag(endIndex: number): void {
         this.endIndex = endIndex;
         /*
-         * Scramjet: the slash counts for an element in SVG or MathML, which
+         * CloudGlide: the slash counts for an element in SVG or MathML, which
          * is decided by the element, not by what its children are parsed as:
          * `<svg><title/>` and `<svg/>` close. On an HTML element it is
          * ignored, and `selfClosing` says only what was honoured.

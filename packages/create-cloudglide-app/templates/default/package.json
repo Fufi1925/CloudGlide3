@@ -12,12 +12,12 @@
 	"author": "",
 	"license": "AGPL-3.0-only",
 	"dependencies": {
-		"@mercuryworkshop/proxy-bootstrap": "*",
+		"@cloudglide3/cloudglide-bootstrap": "*",
 		"express": "^4.21.2"
 	},
 	"devDependencies": {
-		"@mercuryworkshop/scramjet-utils": "*",
-		"@mercuryworkshop/scramjet-controller": "*",
-		"@mercuryworkshop/scramjet": "*"
+		"@cloudglide3/cloudglide-utils": "*",
+		"@cloudglide3/cloudglide-controller": "*",
+		"@cloudglide3/cloudglide": "*"
 	}
 }

@@ -16,14 +16,14 @@ const N = Number(opt("n", "1"));
 const suites = opt("suites", "");
 const REPLAY_PORT = 4590;
 process.env.RUNWAY_PORT_BASE ??= "4580";
-const { startHarness, PORT } = await import("../harness/scramjet/index.ts");
+const { startHarness, PORT } = await import("../harness/cloudglide/index.ts");
 const baseRoot = opt("base", "");
 let BASE_PORT = 0;
 if (baseRoot) {
 	const saved = { ...process.env };
 	process.env.RUNWAY_PORT_BASE = String(PORT + 4);
-	process.env.RUNWAY_SCRAMJET_ROOT = baseRoot;
-	const base = await import("../harness/scramjet/index.ts?base");
+	process.env.RUNWAY_CLOUDGLIDE_ROOT = baseRoot;
+	const base = await import("../harness/cloudglide/index.ts?base");
 	BASE_PORT = base.PORT;
 	await base.startHarness();
 	process.env = saved;

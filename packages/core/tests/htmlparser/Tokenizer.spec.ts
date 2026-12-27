@@ -1,5 +1,5 @@
 // Ported from htmlparser2 v12.0.0 (src/Tokenizer.spec.ts), unchanged apart
-// from the imports and leaving scramjet's own optional hooks out of the log.
+// from the imports and leaving cloudglide's own optional hooks out of the log.
 // The snapshot file is upstream's, verbatim.
 import { describe, expect, it } from "vitest";
 import Tokenizer, {
@@ -20,7 +20,7 @@ function tokenize(
                     if (property === "isInForeignContext") {
                         return target.isInForeignContext;
                     }
-                    // Scramjet: its own optional hooks aren't upstream's events
+                    // CloudGlide: its own optional hooks aren't upstream's events
                     if (
                         property === "onclosetagend" ||
                         property === "isCdataAllowed" ||

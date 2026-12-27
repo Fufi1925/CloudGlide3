@@ -10,7 +10,7 @@ import {
 } from "@/shared/snapshot";
 import { nullArray } from "@/shared/htmlparser/safe";
 import { base64ToBytes } from "@/shared/util";
-import { ProxyCtx, ScramjetClient } from "@client/index";
+import { ProxyCtx, CloudGlideClient } from "@client/index";
 
 enum RewriteType {
 	Insert = 0,
@@ -32,7 +32,7 @@ type Rewrite = {
 );
 
 /**
- * By scramtag: a script's rewrites, or its map as it arrived until something
+ * By cloudtag: a script's rewrites, or its map as it arrived until something
  * needs them - most scripts never have a function stringified.
  */
 export type SourceMaps = Record<string, Rewrite[] | string | Uint8Array>;
@@ -47,7 +47,7 @@ function getEnd(rewrite: Rewrite): number {
 }
 
 export function registerRewrites(
-	client: ScramjetClient,
+	client: CloudGlideClient,
 	buf: string | Uint8Array,
 	tag: string
 ) {
@@ -113,15 +113,15 @@ function decodeRewrites(buf: string | Uint8Array): Rewrite[] {
 	return rewrites;
 }
 
-const SCRAMTAG = "/*scramtag ";
+const CLOUDTAG = "/*cloudtag ";
 
 function extractTag(fn: string): [string, number, number] | null {
-	// every function rewritten will have a scramtag comment
+	// every function rewritten will have a cloudtag comment
 	// it will look like this:
-	// function name()[possible whitespace]/*scramtag [index] [tag]*/[possible whitespace]{ ... }
+	// function name()[possible whitespace]/*cloudtag [index] [tag]*/[possible whitespace]{ ... }
 
-	const start = fn.indexOf(SCRAMTAG);
-	// no scramtag, probably native function or stolen from scramjet
+	const start = fn.indexOf(CLOUDTAG);
+	// no cloudtag, probably native function or stolen from cloudglide
 	if (start === -1) return null;
 
 	const end = fn.indexOf("*/", start);
@@ -134,7 +134,7 @@ function extractTag(fn: string): [string, number, number] | null {
 
 	if (
 		tag.length !== 3 ||
-		tag[0] !== "scramtag" ||
+		tag[0] !== "cloudtag" ||
 		!Number_isSafeInteger(+tag[1])
 	) {
 		dbg.error("invalid tag", fn, start, end, tag);
@@ -145,7 +145,7 @@ function extractTag(fn: string): [string, number, number] | null {
 }
 
 function doUnrewrite(
-	client: ScramjetClient,
+	client: CloudGlideClient,
 	ctx: ProxyCtx<"Function.prototype.toString", "apply">
 ) {
 	// not `ctx.fn.call`, which looks `call` up on the page-writable
@@ -204,22 +204,22 @@ function doUnrewrite(
 	}
 
 	newString += stringified.slice(lastpos);
-	newString = newString.replace(`${SCRAMTAG}${tagStart} ${tag}*/`, "");
+	newString = newString.replace(`${CLOUDTAG}${tagStart} ${tag}*/`, "");
 
 	return ctx.return(newString);
 }
 
-export const enabled = (client: ScramjetClient) =>
+export const enabled = (client: CloudGlideClient) =>
 	client.flagEnabled("sourcemaps");
 
-export default function (client: ScramjetClient, self: Self) {
+export default function (client: CloudGlideClient, self: Self) {
 	// a script rewritten outside the client pushes its own sourcemap
 	Object_defineProperty(self, client.config.globals.pushsourcemapfn, {
 		value: (buf: string | Uint8Array, tag: string) => {
 			// const before = performance.now();
 			registerRewrites(client, buf, tag);
 			// if (client.flagEnabled("rewriterLogs")) {
-			// 	dbg.time(client.meta, before, `scramtag parse for ${tag}`);
+			// 	dbg.time(client.meta, before, `cloudtag parse for ${tag}`);
 			// }
 		},
 		enumerable: false,
@@ -241,7 +241,7 @@ export default function (client: ScramjetClient, self: Self) {
 			}
 			// const before = performance.now();
 			doUnrewrite(client, ctx);
-			// dbg.time(client.meta, before, `scramtag unrewrite for ${ctx.fn.name}`);
+			// dbg.time(client.meta, before, `cloudtag unrewrite for ${ctx.fn.name}`);
 		},
 	});
 }

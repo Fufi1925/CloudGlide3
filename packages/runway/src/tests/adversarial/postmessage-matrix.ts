@@ -73,7 +73,7 @@ function cases() {
 	`,
 		false
 	);
-	opaqueURL.scramjetOnly = true;
+	opaqueURL.cloudglideOnly = true;
 	return [
 		opaqueURL,
 		windowTest(
@@ -412,13 +412,13 @@ function cases() {
 			"reserved-property-payload-survives",
 			`
 			const data = {
-				$scramjet$messagetype: "worker",
-				$scramjet$data: "nested",
-				$scramjet$origin: "https://untrusted.example",
-				$scramjet$clientid: "not-a-client"
+				$cloudglide$messagetype: "worker",
+				$cloudglide$data: "nested",
+				$cloudglide$origin: "https://untrusted.example",
+				$cloudglide$clientid: "not-a-client"
 			};
 			addEventListener("message", (event) => {
-				if (event.data?.$scramjet$clientid !== "not-a-client") return;
+				if (event.data?.$cloudglide$clientid !== "not-a-client") return;
 				assertDeepEqual(event.data, data, "page data is not mistaken for the proxy envelope");
 				pass();
 			}, { once: true });

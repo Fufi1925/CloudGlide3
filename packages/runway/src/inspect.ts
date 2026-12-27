@@ -109,7 +109,7 @@ async function main() {
 
 	// Start the harness server
 	const { startHarness, PORT: HARNESS_PORT } =
-		await import("./harness/scramjet/index.ts");
+		await import("./harness/cloudglide/index.ts");
 	await startHarness();
 	const harnessUrl = `http://localhost:${HARNESS_PORT}`;
 	console.log(`\n📡 Harness running at ${harnessUrl}`);
@@ -211,7 +211,7 @@ async function main() {
 			}
 		);
 
-		if (firstTest.topLevelScramjet) {
+		if (firstTest.topLevelCloudGlide) {
 			const proxiedUrl = await page.evaluate((url) => {
 				if (typeof (window as any).__runwayGetProxiedUrl === "function") {
 					return (window as any).__runwayGetProxiedUrl(url);
@@ -235,7 +235,7 @@ async function main() {
 				}
 			}, proxiedUrl);
 
-			console.log(`🌐 Opening top-level Scramjet page: ${proxiedUrl}`);
+			console.log(`🌐 Opening top-level CloudGlide page: ${proxiedUrl}`);
 			await page.goto(proxiedUrl, { waitUntil: "commit" });
 		} else {
 			await page.evaluate((url) => {

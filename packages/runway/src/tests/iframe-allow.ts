@@ -4,7 +4,7 @@ import { serverTest } from "../testcommon.ts";
 
 // An iframe's `allow` names the origins a feature is delegated to, and the
 // browser compares them with the frame's. Under the proxy that is the proxy's
-// origin for every frame, so scramjet has to make the comparison itself. What
+// origin for every frame, so cloudglide has to make the comparison itself. What
 // each frame may use, as the browser reports it to the frame, has to be the
 // same in both browsers.
 //

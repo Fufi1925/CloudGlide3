@@ -13,14 +13,14 @@ export function hdrTest(props: {
 			type?: string;
 		}
 	>;
-	scramjetOnly?: boolean;
+	cloudglideOnly?: boolean;
 	log?: (req: http.IncomingMessage) => void;
 }): Test {
 	let server: http.Server;
 	const test: Test = {
 		name: props.name,
 		port: 0,
-		scramjetOnly: props.scramjetOnly,
+		cloudglideOnly: props.cloudglideOnly,
 		async start() {
 			server = http.createServer((req, res) => {
 				props.log?.(req);
