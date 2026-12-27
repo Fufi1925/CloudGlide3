@@ -17,7 +17,7 @@
 			]
 		},
 		{
-			"source": "/**/*.wasm",
+			"source": "/cloudglide/cloudglide.wasm",
 			"headers": [{ "key": "Content-Type", "value": "application/wasm" }]
 		},
 		{
