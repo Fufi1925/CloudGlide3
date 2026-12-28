@@ -1,6 +1,5 @@
 import {
 	css,
-	type Delegate,
 	type Component,
 	createState,
 } from "dreamland/core";
@@ -8,16 +7,110 @@ import {
 	CatchEscapedLinksPlugin,
 	UrlWatcherPlugin,
 } from "@cloudglide3/cloudglide-utils";
-import { versionInfo } from "@cloudglide3/cloudglide";
 import { cachePlugin, controller } from "..";
 import { demoSettingsStore, normalizeHomeUrl } from "../store";
-import homepage from "./homepage.html?raw";
 import type { Frame } from "@cloudglide3/cloudglide-controller";
 
+/** Where a fresh tab starts: Google, like a brand-new browser window. */
+export const DEFAULT_TAB_URL = "https://www.google.com/";
+
+export type BrowserTab = {
+	id: string;
+	url: string;
+};
+
+let tabSeq = 0;
+
+/**
+ * The browser's tabs and its single backing frame.
+ *
+ * There is one iframe/Frame for all tabs (switching tabs navigates it);
+ * the sidebar on the left is driven by `tabs`, the omnibox by `url`,
+ * which always mirrors the active tab. `frame` is read by the request
+ * viewer to attach its capture plugin.
+ */
 export const browserState = createState({
-	url: demoSettingsStore.homeUrl,
+	url: DEFAULT_TAB_URL as string,
 	frame: null! as Frame,
+	tabs: [] as BrowserTab[],
+	activeId: "" as string,
 });
+
+export function activeTab(): BrowserTab | undefined {
+	return browserState.tabs.find((tab) => tab.id === browserState.activeId);
+}
+
+/** The label a sidebar tab shows for a URL: its host, without `www.`. */
+export function tabTitle(url: string): string {
+	try {
+		const host = new URL(url).hostname.replace(/^www\./, "");
+		return host || url;
+	} catch {
+		return url.length > 28 ? `${url.slice(0, 28)}…` : url;
+	}
+}
+
+/** The letter shown in a sidebar tab's avatar. */
+export function tabInitial(url: string): string {
+	return (tabTitle(url)[0] ?? "?").toUpperCase();
+}
+
+/** Point the active tab at the URL the frame actually navigated to. */
+export function syncActiveTabUrl(url: string): void {
+	const id = browserState.activeId;
+	if (!id || url === "about:blank") return;
+	if (browserState.tabs.some((tab) => tab.id === id && tab.url === url)) {
+		return;
+	}
+	browserState.tabs = browserState.tabs.map((tab) =>
+		tab.id === id ? { ...tab, url } : tab,
+	);
+}
+
+/** Open a tab (Google by default), make it active, and navigate to it. */
+export function openTab(url: string = DEFAULT_TAB_URL): BrowserTab {
+	const tab: BrowserTab = { id: `tab-${++tabSeq}`, url };
+	browserState.tabs = [...browserState.tabs, tab];
+	browserState.activeId = tab.id;
+	browserState.url = url;
+	browserState.frame?.go(url);
+	return tab;
+}
+
+/** Switch to an existing tab. */
+export function selectTab(id: string): void {
+	const tab = browserState.tabs.find((candidate) => candidate.id === id);
+	if (!tab) return;
+	browserState.activeId = tab.id;
+	browserState.url = tab.url;
+	browserState.frame?.go(tab.url);
+}
+
+/**
+ * Close a tab. Closing the active one activates its neighbour; closing
+ * the last one opens a fresh Google tab, so the browser is never empty.
+ */
+export function closeTab(id: string): void {
+	const index = browserState.tabs.findIndex((tab) => tab.id === id);
+	if (index === -1) return;
+	const wasActive = browserState.activeId === id;
+	const tabs = browserState.tabs.filter((tab) => tab.id !== id);
+
+	if (tabs.length === 0) {
+		browserState.tabs = [];
+		browserState.activeId = "";
+		openTab();
+		return;
+	}
+
+	browserState.tabs = tabs;
+	if (wasActive) {
+		const next = tabs[Math.min(index, tabs.length - 1)];
+		browserState.activeId = next.id;
+		browserState.url = next.url;
+		browserState.frame?.go(next.url);
+	}
+}
 
 export const Omnibox: Component = function (cx) {
 	const navigate = () => {
@@ -29,6 +122,7 @@ export const Omnibox: Component = function (cx) {
 			return;
 		}
 		browserState.url = url;
+		syncActiveTabUrl(url);
 		demoSettingsStore.homeUrl = browserState.url;
 		browserState.frame?.go(browserState.url);
 	};
@@ -113,6 +207,12 @@ Omnibox.style = css`
 		padding: 0;
 		border-radius: 3px;
 		cursor: pointer;
+		font-size: 0.9em;
+		line-height: 1.5em;
+		min-width: 1.5em;
+		min-height: 1.5em;
+		margin: 0;
+		text-align: center;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
@@ -133,16 +233,21 @@ Omnibox.style = css`
 	.url-input {
 		box-sizing: border-box;
 		width: 100%;
-		padding: 0.22em 0.18em;
-		font-size: 0.9em;
+		background: #0f0f0f;
 		border: 1px solid transparent;
 		border-radius: 3px;
-		background: transparent;
 		color: #e5e7eb;
 		outline: none;
+		font-size: 0.9em;
+		padding: 0.22em 0.18em;
+		min-width: 0;
+		flex: 1;
 	}
 	.url-input::placeholder {
 		color: #6f7680;
+	}
+	.url-input:focus {
+		border-color: #38bdf8;
 	}
 `;
 
@@ -159,36 +264,27 @@ const BrowserView: Component<
 		await controller.wait();
 
 		let urlWatcher = new UrlWatcherPlugin((url) => {
+			if (url === "about:blank") return;
 			browserState.url = url;
+			syncActiveTabUrl(url);
 		});
 		let catchEscapedLinks = new CatchEscapedLinksPlugin(
 			(url) =>
-				new URL(`/?goto=${encodeURIComponent(url.href)}`, location.origin)
+				new URL(`/?goto=${encodeURIComponent(url.href)}`, location.origin),
 		);
 		browserState.frame = controller.createFrame(this.frameel, {
 			plugins: [cachePlugin, urlWatcher, catchEscapedLinks],
 		});
-		let realHomepage = homepage;
-		realHomepage = realHomepage.replaceAll(
-			"{{CLOUDGLIDE_VERSION}}",
-			String(versionInfo.version)
-		);
-		realHomepage = realHomepage.replaceAll(
-			"{{CLOUDGLIDE_BUILD}}",
-			String(versionInfo.build)
-		);
-		realHomepage = realHomepage.replaceAll(
-			"{{CLOUDGLIDE_DATE_PRETTY}}",
-			new Date(versionInfo.date).toLocaleString(undefined, {
-				dateStyle: "short",
-				timeStyle: "short",
-			})
-		);
-		this.frameel.src = `data:text/html;base64,${btoa(realHomepage)}`;
 
 		let goto = new URL(location.href).searchParams.get("goto");
+		if (browserState.tabs.length === 0) {
+			// a fresh browser starts on Google (unless ?goto= said otherwise)
+			openTab(goto ?? DEFAULT_TAB_URL);
+		} else {
+			const tab = activeTab();
+			if (tab) browserState.frame.go(tab.url);
+		}
 		if (goto) {
-			browserState.frame?.go(goto);
 			history.replaceState(null, "", location.href.split("?")[0]);
 		}
 	};
@@ -213,6 +309,7 @@ BrowserView.style = css`
 		display: none;
 		flex-direction: column;
 	}
+
 	:scope.active {
 		display: flex;
 	}
@@ -220,7 +317,11 @@ BrowserView.style = css`
 	iframe {
 		background: white;
 		flex: 1;
+		min-width: 0;
+		min-height: 0;
 		border: none;
+		width: 100%;
+		height: 100%;
 	}
 `;
 
