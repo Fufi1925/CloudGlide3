@@ -256,4 +256,30 @@ fetch("/probe-same?${id}").then(() => fetch("http://127.0.0.1:${port}/probe-cros
 			});
 		},
 	}),
+	// the destination always sees the browser's own User-Agent: the service
+	// worker's request headers have none (a forbidden header name), so
+	// without the fill-in a proxied request arrives browserless and is
+	// served the old-browser path, whatever version is actually running
+	serverTest({
+		name: "request-carries-user-agent",
+		autoPass: true,
+		js: `
+			const id = Math.random().toString(36).slice(2);
+			await fetch("/ua?" + id);
+			const seen = await (await fetch("/seenua?" + id)).json();
+			assertEqual(seen, navigator.userAgent);
+		`,
+		async start(server) {
+			const runs: Record<string, string | null> = {};
+			server.on("request", (req, res) => {
+				const [path, id] = req.url!.split("?");
+				if (path === "/ua") {
+					runs[id] = (req.headers["user-agent"] as string) ?? null;
+					res.end();
+				} else if (path === "/seenua") {
+					json(res, runs[id] ?? null);
+				}
+			});
+		},
+	}),
 ];

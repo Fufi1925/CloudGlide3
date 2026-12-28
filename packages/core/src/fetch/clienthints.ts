@@ -236,6 +236,35 @@ export function clientHintsAllowed(parsed: CloudGlideFetchParsed): boolean {
 }
 
 /**
+ * The low-entropy three, from `navigator.userAgentData`'s synchronous
+ * attributes (`brands`, `mobile`, `platform`).
+ *
+ * The browser normally puts them on the request itself and they survive into
+ * `initialHeaders`, but only fill what is missing: a hint the browser
+ * attached is already the right value, and rewriting it here could only
+ * disagree with it. Callers gate this on `hintsReachable` -- on an
+ * unreachable target Chrome sends none of them.
+ */
+function fillLowEntropyClientHints(headers: CloudGlideHeaders) {
+	const uaData = Navigator_userAgentData;
+	if (!uaData) return;
+
+	if (!headers.has("sec-ch-ua") && uaData.brands) {
+		const brands = sfList(uaData.brands);
+		if (brands) headers.set("sec-ch-ua", brands);
+	}
+	if (
+		!headers.has("sec-ch-ua-mobile") &&
+		typeof uaData.mobile === "boolean"
+	) {
+		headers.set("sec-ch-ua-mobile", uaData.mobile ? "?1" : "?0");
+	}
+	if (!headers.has("sec-ch-ua-platform") && uaData.platform) {
+		headers.set("sec-ch-ua-platform", sfString(uaData.platform));
+	}
+}
+
+/**
  * The hints this origin has asked for, if they are known yet.
  */
 export function applyClientHints(
@@ -252,6 +281,8 @@ export function applyClientHints(
 
 		return;
 	}
+
+	fillLowEntropyClientHints(headers);
 	if (!allowed) {
 		// the browser attaches the hints a document's meta Accept-CH asks for
 		// to everything it fetches, all of it on the proxy's origin: the ones

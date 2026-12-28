@@ -73,13 +73,29 @@ export class CloudGlideFetchTransport implements ProxyTransport {
 		signal?: AbortSignal,
 	): Promise<TransferrableResponse> {
 		const bytes = await bodyToBytes(body);
+
+		// The headers a request starts from carry no User-Agent (the service
+		// worker never exposes that forbidden header), so fill it in from
+		// the browser itself -- the same fallback the libcurl transport
+		// applies. Without it the destination sees a browserless request
+		// and serves its old-browser path, no matter how new this browser
+		// actually is.
+		const rawHeaders: RawHeaders = [...(headers ?? [])];
+		if (
+			!rawHeaders.some(
+				([name]) => name.toLowerCase() === "user-agent",
+			)
+		) {
+			rawHeaders.push(["User-Agent", navigator.userAgent]);
+		}
+
 		const res = await fetch(this.endpoint, {
 			method: "POST",
 			headers: {
 				"x-cloudglide-url": encodeURIComponent(remote.href),
 				"x-cloudglide-method": method.toUpperCase(),
 				"x-cloudglide-headers": base64UrlEncodeBytes(
-					new TextEncoder().encode(JSON.stringify(headers ?? [])),
+					new TextEncoder().encode(JSON.stringify(rawHeaders)),
 				),
 			},
 			body: bytes ? (bytes as BodyInit) : null,

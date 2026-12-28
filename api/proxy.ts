@@ -113,6 +113,30 @@ export async function handleCloudGlideProxy(
 				headers[lower] = [existing, value];
 			}
 		}
+		// The browser puts its own User-Agent (and the low-entropy client
+		// hints) on this POST to us, and that must not be lost on the hop:
+		// the payload headers do not always carry them -- the service
+		// worker's request headers have no User-Agent at all. A request
+		// with no User-Agent cannot say which browser it is, so the target
+		// serves its old-browser path. Fill in only what is missing, and
+		// only the hints a browser would send an https target anyway.
+		if (!("user-agent" in headers)) {
+			const ua = req.headers["user-agent"];
+			if (ua) headers["user-agent"] = ua;
+		}
+		if (target.protocol === "https:") {
+			for (const name of [
+				"sec-ch-ua",
+				"sec-ch-ua-mobile",
+				"sec-ch-ua-platform",
+			]) {
+				if (!(name in headers)) {
+					const value = req.headers[name];
+					if (value) headers[name] = value;
+				}
+			}
+		}
+
 		if (body.length > 0) {
 			headers["content-length"] = String(body.length);
 		} else if (method === "POST" || method === "PUT" || method === "PATCH") {
