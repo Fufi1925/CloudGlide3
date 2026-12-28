@@ -5,7 +5,8 @@
 	"outputDirectory": "packages/demo/dist",
 	"functions": {
 		"api/proxy.ts": {
-			"maxDuration": 60
+			"maxDuration": 60,
+			"regions": ["fra1", "cdg1", "iad1"]
 		}
 	},
 	"headers": [
