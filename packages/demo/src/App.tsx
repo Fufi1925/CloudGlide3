@@ -1,6 +1,5 @@
 import { css, type Component } from "dreamland/core";
 import { versionInfo } from "@cloudglide3/cloudglide";
-import FlagEditor from "./components/FlagEditor";
 import { LoginScreen, SplashScreen } from "./components/AuthScreens";
 import BrowserView from "./pages/BrowserView";
 import RequestViewer from "./pages/RequestViewer";
@@ -12,8 +11,9 @@ import {
 	closeTab,
 	openTab,
 	selectTab,
+	tabHost,
 	tabInitial,
-	tabTitle,
+	tabPath,
 	type BrowserTab,
 } from "./pages/BrowserView";
 import { requestsState } from "./pages/RequestViewer";
@@ -28,6 +28,7 @@ const SideTab: Component<{
 	viewActive: boolean;
 	onOpen: () => void;
 }> = function () {
+	const host = tabHost(this.tab.url);
 	return (
 		<div
 			class={use(this.isActive, this.viewActive).map(
@@ -35,10 +36,28 @@ const SideTab: Component<{
 					`side-tab ${isActive && viewActive ? "active" : ""}`,
 			)}
 			title={this.tab.url}
-			on:click={() => this.onOpen()}
+			on:click={(e: Event) => {
+				// The close button sits inside the clickable row; a click
+				// that started on it must close, never (re)select the tab.
+				if ((e.target as HTMLElement).closest(".tab-close")) return;
+				this.onOpen();
+			}}
 		>
-			<span class="tab-avatar">{tabInitial(this.tab.url)}</span>
-			<span class="tab-title">{tabTitle(this.tab.url)}</span>
+			<span class="tab-favicon">
+				<span class="tab-initial">{tabInitial(this.tab.url)}</span>
+				<img
+					class="tab-icon"
+					src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`}
+					alt=""
+					on:error={(e: Event) => {
+						(e.target as HTMLImageElement).style.display = "none";
+					}}
+				/>
+			</span>
+			<span class="tab-texts">
+				<span class="tab-host">{host}</span>
+				<span class="tab-path">{tabPath(this.tab.url)}</span>
+			</span>
 			<button
 				type="button"
 				class="tab-close"
@@ -154,7 +173,6 @@ const Shell: Component<{}, {}, { activeTab: ViewTab }> = function () {
 				</div>
 
 				<div class="sidebar-footer">
-					<FlagEditor inline={true} />
 					<div class="user-chip">
 						<span class="user-avatar">
 							{TEST_ACCOUNT.displayName[0]}
@@ -387,52 +405,87 @@ Shell.style = css`
 		color: #fff;
 		box-shadow: inset 2px 0 0 #38bdf8;
 	}
-	.tab-avatar {
-		width: 1.45rem;
-		height: 1.45rem;
+	.tab-favicon {
+		position: relative;
+		width: 1.9rem;
+		height: 1.9rem;
 		flex-shrink: 0;
-		border-radius: 50%;
+		border-radius: 0.55rem;
+		background: #22303f;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		background: linear-gradient(135deg, #38bdf8, #22d3ee);
-		color: #04121c;
-		font-size: 0.8rem;
-		font-weight: 800;
+		overflow: hidden;
 	}
-	.tab-title {
+	.tab-initial {
+		font-size: 0.85rem;
+		font-weight: 800;
+		color: #7dd3fc;
+	}
+	.tab-icon {
+		position: absolute;
+		inset: 0;
+		margin: auto;
+		width: 1.15rem;
+		height: 1.15rem;
+		object-fit: contain;
+	}
+	.tab-texts {
 		flex: 1;
 		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		line-height: 1.25;
+	}
+	.tab-host {
+		font-size: 0.86rem;
+		font-weight: 600;
+		color: #e6eef5;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		font-size: 0.9rem;
+	}
+	.tab-path {
+		font-size: 0.7rem;
+		color: #71869a;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		min-height: 0.95rem;
 	}
 	.tab-close {
 		flex-shrink: 0;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 1.35rem;
-		height: 1.35rem;
+		width: 1.9rem;
+		height: 1.9rem;
 		border: 0;
-		border-radius: 0.4rem;
+		border-radius: 0.55rem;
 		background: transparent;
 		color: inherit;
 		cursor: pointer;
 		padding: 0;
 		opacity: 0;
 	}
-	.side-tab:hover .tab-close,
-	.side-tab.active .tab-close {
-		opacity: 0.85;
-	}
-	.tab-close:hover {
-		background: rgba(255, 255, 255, 0.12);
+	.side-tab:hover .tab-close {
 		opacity: 1;
 	}
+	.side-tab.active .tab-close {
+		opacity: 0.75;
+	}
+	.tab-close:hover {
+		background: rgba(255, 255, 255, 0.14);
+		color: #fff;
+		opacity: 1 !important;
+	}
 	.tab-close .material-symbols-outlined {
-		font-size: 0.95rem;
+		font-size: 1.15rem;
+	}
+	@media (hover: none) {
+		.tab-close {
+			opacity: 0.7;
+		}
 	}
 	.tabs-empty {
 		color: #5f7484;
@@ -532,7 +585,7 @@ Shell.style = css`
 		.nav-label,
 		.view-badge,
 		.tabs-title,
-		.tab-title,
+		.tab-texts,
 		.user-name {
 			display: none;
 		}

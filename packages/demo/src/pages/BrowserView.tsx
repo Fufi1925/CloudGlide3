@@ -55,6 +55,28 @@ export function tabInitial(url: string): string {
 	return (tabTitle(url)[0] ?? "?").toUpperCase();
 }
 
+/** The host part of a tab URL (`discord.com`), without `www.`. */
+export function tabHost(url: string): string {
+	try {
+		return new URL(url).hostname.replace(/^www\./, "");
+	} catch {
+		return tabTitle(url);
+	}
+}
+
+/**
+ * The path part of a tab URL (`/channels/@me`), or an empty string for a
+ * site's root — that is the muted second line under a sidebar tab's host.
+ */
+export function tabPath(url: string): string {
+	try {
+		const parsed = new URL(url);
+		return parsed.pathname === "/" ? "" : parsed.pathname;
+	} catch {
+		return "";
+	}
+}
+
 /** Point the active tab at the URL the frame actually navigated to. */
 export function syncActiveTabUrl(url: string): void {
 	const id = browserState.activeId;

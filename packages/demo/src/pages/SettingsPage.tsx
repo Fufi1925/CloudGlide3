@@ -1,5 +1,6 @@
 import { css, type Component } from "dreamland/core";
 import { controller, getTransport } from "..";
+import FlagEditor from "../components/FlagEditor";
 import {
 	AVAILABLE_TRANSPORTS,
 	type AvailableTransports,
@@ -181,6 +182,15 @@ const SettingsView: Component<
 			{use(this.status).map((status) =>
 				status ? <div class="message status">{status}</div> : null
 			)}
+
+			<div class="flags-section">
+				<span class="label">Feature Flags</span>
+				<span class="hint">
+					CloudGlide internals — Änderungen wirken sofort; „Bust Cache“
+					leert den HTTP-Cache der Demo.
+				</span>
+				<FlagEditor inline={true} />
+			</div>
 		</div>
 	);
 };
@@ -327,6 +337,17 @@ SettingsView.style = css`
 
 	.message.status {
 		color: #b8c2cc;
+	}
+
+	.flags-section {
+		margin-top: 26px;
+		padding-top: 16px;
+		border-top: 1px solid #222;
+		max-width: 720px;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		align-items: flex-start;
 	}
 `;
 export default SettingsView;

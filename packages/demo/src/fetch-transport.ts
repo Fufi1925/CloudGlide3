@@ -17,8 +17,9 @@ import type {
  * - No WebSocket support (`connect` reports an error).
  * - Request bodies are buffered, so uploads are subject to the platform's
  *   request-body size limit (4.5 MB on Vercel).
- * - Responses are buffered in the browser; streaming media still works but
- *   starts playing only once downloaded.
+ * Responses are streamed through instead of buffered, so a page starts
+ * rendering as soon as the first bytes arrive rather than after the
+ * largest asset has been downloaded in full.
  */
 
 function base64UrlEncodeBytes(bytes: Uint8Array): string {
@@ -124,7 +125,10 @@ export class CloudGlideFetchTransport implements ProxyTransport {
 		}
 
 		return {
-			body: await res.arrayBuffer(),
+			// Stream the body through: the envelope headers above are
+			// available immediately, and downstream (the service worker
+			// response) can start as soon as the first bytes land.
+			body: res.body ?? new ArrayBuffer(0),
 			headers: responseHeaders,
 			status: parseInt(statusHeader, 10),
 			statusText: decodeURIComponent(

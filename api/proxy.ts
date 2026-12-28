@@ -25,7 +25,8 @@
  * On Vercel the default export is invoked as a Node.js function. The local
  * preview server (`scripts/preview-server.ts`) imports `handleCloudGlideProxy`
  * directly, so this file intentionally uses no Vercel-specific APIs and only
- * erasable TypeScript syntax.
+ * erasable TypeScript syntax. (Function region and duration are configured in
+ * `vercel.json`.)
  */
 import type { IncomingMessage, ServerResponse } from "node:http";
 import * as http from "node:http";
@@ -33,6 +34,42 @@ import * as https from "node:https";
 
 /** Vercel function limit (seconds). Hobby plans allow up to 60. */
 export const maxDuration = 60;
+
+/**
+ * Shared keep-alive agents. A fresh TLS handshake per proxied request is
+ * the slowest part of every page load (hundreds of subresources, each a
+ * separate function invocation), so reuse sockets across invocations
+ * whenever the platform keeps this process warm (Fluid compute does).
+ */
+const httpAgent = new http.Agent({
+	keepAlive: true,
+	maxSockets: 128,
+	maxFreeSockets: 32,
+});
+const httpsAgent = new https.Agent({
+	keepAlive: true,
+	maxSockets: 128,
+	maxFreeSockets: 32,
+});
+
+/**
+ * Hop-by-hop headers describe this one connection only; forwarding them
+ * into the synthetic response the service worker builds makes browsers
+ * wait for data framed in ways that no longer exist (and can stall a
+ * load forever), so they are dropped in both directions.
+ */
+const HOP_BY_HOP_HEADERS = new Set([
+	"connection",
+	"keep-alive",
+	"proxy-connection",
+	"proxy-authenticate",
+	"proxy-authorization",
+	"te",
+	"trailer",
+	"trailers",
+	"transfer-encoding",
+	"upgrade",
+]);
 
 type RawHeaders = [string, string][];
 
@@ -101,7 +138,11 @@ export async function handleCloudGlideProxy(
 		const headers: Record<string, string | string[]> = {};
 		for (const [name, value] of rawHeaders) {
 			const lower = name.toLowerCase();
-			if (lower === "content-length" || lower.startsWith("x-cloudglide-")) {
+			if (
+				lower === "content-length" ||
+				HOP_BY_HOP_HEADERS.has(lower) ||
+				lower.startsWith("x-cloudglide-")
+			) {
 				continue;
 			}
 			const existing = headers[lower];
@@ -152,18 +193,31 @@ export async function handleCloudGlideProxy(
 				path: `${target.pathname}${target.search}`,
 				method,
 				headers,
-				timeout: 30000,
+				agent: target.protocol === "https:" ? httpsAgent : httpAgent,
+				timeout: 45000,
 			},
 			(upRes) => {
+				const status = upRes.statusCode ?? 502;
+				// Responses that must not carry a body (1xx, 204, 205, 304)
+				// often still announce the length of the representation
+				// they refer to. Forwarding that Content-Length with an
+				// empty body makes clients wait for bytes that never
+				// arrive, so drop it for those statuses.
+				const bodyless =
+					status < 200 || status === 204 || status === 205 || status === 304;
 				const pairs: RawHeaders = [];
 				const raw = upRes.rawHeaders;
 				for (let i = 0; i + 1 < raw.length; i += 2) {
-					pairs.push([raw[i], raw[i + 1]]);
+					const name = raw[i];
+					const lower = name.toLowerCase();
+					if (HOP_BY_HOP_HEADERS.has(lower)) continue;
+					if (bodyless && lower === "content-length") continue;
+					pairs.push([name, raw[i + 1]]);
 				}
 				res.writeHead(200, {
 					"content-type": "application/octet-stream",
 					"cache-control": "no-store",
-					"x-cloudglide-status": String(upRes.statusCode ?? 502),
+					"x-cloudglide-status": String(status),
 					"x-cloudglide-status-text": encodeURIComponent(
 						upRes.statusMessage ?? "",
 					),
@@ -176,6 +230,11 @@ export async function handleCloudGlideProxy(
 				upRes.pipe(res);
 			},
 		);
+
+		// If the browser goes away mid-stream, stop fetching.
+		res.on("close", () => {
+			if (!res.writableEnded) upstream.destroy();
+		});
 
 		upstream.on("timeout", () => {
 			upstream.destroy(
