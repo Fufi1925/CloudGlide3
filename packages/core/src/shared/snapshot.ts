@@ -143,12 +143,28 @@ export const AsyncFunction_prototype = globalThis.Object.getPrototypeOf(
 );
 export const ArrayBuffer_isView = globalThis.ArrayBuffer.isView;
 /**
+ * The browser's own `User-Agent` string, in whichever realm this is.
+ *
+ * A service worker's FetchEvent request does not expose the `User-Agent`
+ * header (it is a forbidden header name), so the headers a proxied request
+ * starts from usually have none at all -- epoxy and libcurl paper over that
+ * by falling back to `navigator.userAgent` themselves. Captured here, with
+ * the rest of the snapshot, so every transport sends the browser that is
+ * actually running: the newest version of it, not "unknown".
+ */
+export const Navigator_userAgent = (
+	globalThis.navigator as Navigator & { userAgent?: string }
+)?.userAgent;
+/**
  * The browser's UA client hints, in whichever realm this is - a service worker
  * has them too. Absent outside Chromium, and outside a browser.
  */
 export const Navigator_userAgentData = (
 	globalThis.navigator as Navigator & {
 		userAgentData?: {
+			brands?: { brand: string; version: string }[];
+			mobile?: boolean;
+			platform?: string;
 			getHighEntropyValues(hints: string[]): Promise<Record<string, unknown>>;
 		};
 	}

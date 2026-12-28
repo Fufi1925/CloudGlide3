@@ -17,6 +17,7 @@ import {
 	_URL,
 	_Set,
 	Array_includes,
+	Navigator_userAgent,
 	String_split,
 	String_startsWith,
 	String_toLowerCase,
@@ -367,6 +368,18 @@ export function rewriteRequestHeaders(
 	parsed: CloudGlideFetchParsed
 ): CloudGlideHeaders {
 	const headers = request.initialHeaders.clone();
+
+	// The service worker's request headers carry no User-Agent -- it is a
+	// forbidden header name, so the browser never exposes it there -- which
+	// means a proxied request would otherwise reach the destination with no
+	// browser attached at all, and be served the old-browser path. Epoxy and
+	// libcurl fill it in from `navigator.userAgent` themselves; do it here
+	// once so a transport that sends the headers as given does not have to
+	// know. The value is the snapshot's: the browser actually running, at
+	// its newest version, not a guess.
+	if (!headers.has("user-agent") && Navigator_userAgent) {
+		headers.set("User-Agent", Navigator_userAgent);
+	}
 
 	// avoid leaking the cloudglide referer
 	headers.delete("Referer");
