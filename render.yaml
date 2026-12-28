@@ -1,0 +1,12 @@
+# Render Blueprint: creates the free CloudGlide Wisp server from the
+# wisp/ folder. In the Render dashboard choose "New +" → "Blueprint",
+# select this repository and apply — that is all the setup there is.
+# (Or create a Web Service manually with the same values; see wisp/README.md.)
+services:
+  - type: web
+    name: cloudglide-wisp
+    runtime: node
+    rootDir: wisp
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start

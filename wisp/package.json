@@ -1,0 +1,17 @@
+{
+	"name": "cloudglide-wisp",
+	"version": "1.0.0",
+	"private": true,
+	"description": "CloudGlide Wisp server (WebSocket proxy for the Epoxy transport) — deploy it free, e.g. on Render.",
+	"type": "module",
+	"main": "index.mjs",
+	"scripts": {
+		"start": "node index.mjs"
+	},
+	"engines": {
+		"node": ">=18"
+	},
+	"dependencies": {
+		"@mercuryworkshop/wisp-js": "0.4.1"
+	}
+}
